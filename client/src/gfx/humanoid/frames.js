@@ -12,7 +12,7 @@ export const TOP = 6; // room above for hair buns, hats, plumes
 // tilt = rotate the upper body forward around the hips (rad, used by the run cycle)
 export const WALK = [0, 1, 2, 3, 4, 5].map((i) => {
   const p = (i / 6) * Math.PI * 2, s = Math.sin(p);
-  return { bob: -Math.abs(s) * 1.1 + 0.6, lean: 0.8, lf: s * 0.6, lb: -s * 0.6, a1: 0.3 - s * 0.2, a2: 1.05, b1: s * 0.45, b2: 0.35, wd: 0.55 + s * 0.08, sd: -1.45, eye: 'open' };
+  return { bob: -Math.abs(s) * 1.1 + 0.6, lean: 0.8, lf: s * 0.6, lb: -s * 0.6, a1: 0.25 - s * 0.2, a2: 0.6, b1: s * 0.4 - 0.3, b2: 0.25, wd: 0.62 + s * 0.08, sd: -1.45, eye: 'open' };
 });
 
 // Run: upper body pitched forward, long strides, bent arms pumping opposite to the legs
@@ -22,9 +22,9 @@ export const RUN = [0, 1, 2, 3, 4, 5].map((i) => {
 });
 
 export const POSES = [
-  { bob: 0, lean: 0, lf: 0.2, lb: -0.16, a1: 0.32, a2: 1.08, b1: -0.12, b2: 0.35, wd: 0.5, sd: -1.5, eye: 'open' },          // 0 guard stance
-  { bob: 0.6, lean: 0, lf: 0.2, lb: -0.16, a1: 0.34, a2: 1.1, b1: -0.1, b2: 0.38, wd: 0.54, sd: -1.47, eye: 'open' },       // 1 breathing
-  { bob: 0.3, lean: 0, lf: 0.2, lb: -0.16, a1: 0.33, a2: 1.09, b1: -0.11, b2: 0.36, wd: 0.52, sd: -1.48, eye: 'closed' },   // 2 blink
+  { stand: true, bob: 0, lean: 0, lf: 0.2, lb: -0.24, a1: 0.2, a2: 0.34, b1: -0.34, b2: 0.22, wd: 0.62, sd: -1.5, eye: 'open' },          // 0 guard stance
+  { stand: true, bob: 0.6, lean: 0, lf: 0.2, lb: -0.24, a1: 0.22, a2: 0.36, b1: -0.32, b2: 0.24, wd: 0.65, sd: -1.47, eye: 'open' },       // 1 breathing
+  { stand: true, bob: 0.3, lean: 0, lf: 0.2, lb: -0.24, a1: 0.21, a2: 0.35, b1: -0.33, b2: 0.23, wd: 0.63, sd: -1.48, eye: 'closed' },   // 2 blink
   ...WALK,                                                                                                                 // 3-8 walk
   { bob: -1.2, lean: 0.6, lf: 0.75, lb: -0.35, a1: 1.1, a2: 0.9, b1: -0.9, b2: 0.6, wd: -0.55, sd: -1.2, eye: 'open', fold: true }, // 9 jump
   { bob: 0.3, lean: -1.2, lf: 0.4, lb: -0.35, a1: -2.3, a2: 0.5, b1: 0.6, b2: 0.5, wd: -2.35, sd: -2.4, eye: 'focus' },      // 10 wind-up

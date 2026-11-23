@@ -2,7 +2,8 @@
 import { shade, rgba, paint, shadeIn, ellipse, rrect, poly, radial, linear, OUTLINE } from '../draw.js';
 
 // ---------------- body parts ----------------
-export function drawLeg(ctx, hx, hy, ang, pants, boot, fold) {
+// out: -1 / 1 turns the toes to the left / right (standing still, seen from the front); 0 = toes forward (walking)
+export function drawLeg(ctx, hx, hy, ang, pants, boot, fold, out = 0) {
   ctx.save();
   ctx.translate(hx, hy);
   ctx.rotate(-ang);
@@ -11,10 +12,16 @@ export function drawLeg(ctx, hx, hy, ang, pants, boot, fold) {
   shadeIn(ctx, rrect(-2.4, -1, 4.8, len, 2), rrect(-2.4, -1, 1.6, len, 0), rgba('#000000', 0.18));
   // cloth shoes with upturned toes
   const b = new Path2D();
-  b.moveTo(-2.8, len - 2.6); b.lineTo(2.6, len - 2.6); b.quadraticCurveTo(5.4, len - 1.6, 5.9, len + 1.1);
-  b.lineTo(-2.8, len + 1.5); b.closePath();
+  if (out) {
+    // seen from the front: a rounded shoe pointing outward
+    b.moveTo(-2.7 * out, len - 2.6); b.lineTo(1.6 * out, len - 2.8); b.quadraticCurveTo(5.8 * out, len - 2.2, 6.4 * out, len + 0.6);
+    b.quadraticCurveTo(6.2 * out, len + 1.9, 4.6 * out, len + 1.9); b.lineTo(-2.7 * out, len + 1.9); b.closePath();
+  } else {
+    b.moveTo(-2.8, len - 2.6); b.lineTo(2.6, len - 2.6); b.quadraticCurveTo(5.4, len - 1.6, 5.9, len + 1.1);
+    b.lineTo(-2.8, len + 1.5); b.closePath();
+  }
   paint(ctx, b, boot, OUTLINE, 0.9);
-  ctx.fillStyle = rgba('#ffffff', 0.2); ctx.fillRect(-2, len - 2.1, 4.2, 0.7);
+  ctx.fillStyle = rgba('#ffffff', 0.2); ctx.fillRect(out < 0 ? -1.4 : -2, len - 2.1, 3.6, 0.7);
   ctx.restore();
 }
 
@@ -147,9 +154,9 @@ export function drawEye(ctx, x, y, s, iris, state) {
     paint(ctx, ellipse(0, 0.3, 2.45, h), '#ffffff', null);
     // big iris, dark at the top and lighter toward the bottom
     paint(ctx, ellipse(0.3, 0.6, 1.95, h - 0.25), linear(ctx, 0, -h, 0, h, [[0, '#0e070b'], [0.4, shade(iris, -0.25)], [1, shade(iris, 0.55)]]), null);
-    paint(ctx, ellipse(0.35, 0.3, 0.95, 1.45), '#0a0507', null);
+    paint(ctx, ellipse(0.35, 0.35, 0.85, 1.3), '#0a0507', null);
     // highlights
-    paint(ctx, ellipse(-0.55, -1.1, 0.85, 1), '#ffffff', null);
+    paint(ctx, ellipse(-0.6, -1.15, 1, 1.15), '#ffffff', null);
     paint(ctx, ellipse(1.15, 1.9, 0.45, 0.4), rgba('#ffffff', 0.9), null);
     // thick curved upper lash line with a flick at the end
     const lash = new Path2D();

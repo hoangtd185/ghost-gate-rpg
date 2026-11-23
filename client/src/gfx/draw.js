@@ -108,6 +108,9 @@ export function makeSheet(fw, fh, count, drawFn, frames) {
 // Draws one frame of the sheet at (dx, dy) in logical units, optionally flipped
 export function drawFrame(ctx, sheet, f, dx, dy, flip = false) {
   const { img, fw, fh, s } = sheet;
+  // pixel art sheets are drawn without smoothing so every pixel stays sharp
+  const smooth = ctx.imageSmoothingEnabled;
+  if (sheet.pixel) ctx.imageSmoothingEnabled = false;
   if (flip) {
     ctx.save();
     ctx.translate(dx + fw, dy); ctx.scale(-1, 1);
@@ -116,4 +119,5 @@ export function drawFrame(ctx, sheet, f, dx, dy, flip = false) {
   } else {
     ctx.drawImage(img, f * fw * s, 0, fw * s, fh * s, dx, dy, fw, fh);
   }
+  ctx.imageSmoothingEnabled = smooth;
 }

@@ -107,6 +107,14 @@ export const GAME = {
     replyTimeoutSec: 8, // online: how long a buy / check-in button stays disabled while waiting for the server's answer
   },
 
+  // ----- Look of the characters (gfx/humanoid.js) -----
+  gfx: {
+    pixelCharacters: true, // draw characters as pixel art (one drawn unit = one pixel) instead of smooth vector art
+    pixelsPerUnit: 2, // pixel density of the art: 1 = chunky, 2 = finer
+    pixelAlpha: 120, // pixels more transparent than this (0-255) are left out
+    pixelStep: 12, // colours are rounded to multiples of this (fewer shades, like a limited palette)
+  },
+
   // ----- Capes: cloth simulation (gfx/cape.js) -----
   cape: {
     segments: 7, // points along the cape, the first one pinned to the shoulders
