@@ -5,6 +5,7 @@ import { makeSheet, makeHi, shade, rgba, paint, shadeIn, ellipse, rrect, radial,
 import { HUM_W, HUM_H, HUM_FEET, SIDE, TOP, POSES, HUM_FRAMES } from './humanoid/frames.js';
 import { drawLeg, armJoints, drawArm, drawWeapon, faceShape, drawEye, drawBackHair, drawFrontHair, drawHat } from './humanoid/parts.js';
 import { drawCape, drawTail, drawSash, drawPattern, drawFur, drawShoulder, drawHood, drawEars, drawCrown, drawHalfMask } from './humanoid/outfit.js';
+import { hasPixelArt, pixelArtSheet } from './humanoid/pixelart.js';
 export { HUM_W, HUM_H, HUM_FEET, HUM_FRAMES, capeAnchor } from './humanoid/frames.js';
 
 // Chibi head size: everything of the head (hair, face, eyes, hat) is drawn at HEAD_K times its size, around the chin
@@ -236,6 +237,7 @@ function pixelated(sheet) {
 
 export function humanoidSheet(look) {
   const key = JSON.stringify(look);
+  if (!humCache.has(key) && hasPixelArt(look)) humCache.set(key, pixelArtSheet(look));
   if (!humCache.has(key)) {
     const hi = makeSheet(HUM_W, HUM_H, POSES.length, (ctx, i) => drawHumanoid(ctx, look, i), HUM_FRAMES);
     humCache.set(key, GAME.gfx.pixelCharacters ? pixelated(hi) : inked(hi));

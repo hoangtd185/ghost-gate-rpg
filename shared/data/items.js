@@ -154,7 +154,7 @@ export function unsocketCost(g) { return 150 * g * g; }
 // ===== Outfits: separate equipment slot, replaces the whole look, rare boss drops =====
 // look: extra details drawn on the character (see gfx/humanoid.js)
 //   cape · shoulder pads · fur collar · pattern on the robe · sash (flying silk sash)
-//   tail (fox tail) · ears (fox ears) · hood · crown (dragon/lotus/phoenix) · halfmask
+//   tail (fox tail; tails: 9 = a fan of nine on pixel art characters, one tail on the others) · ears (fox ears) · hood · crown (dragon/lotus/phoenix) · halfmask
 //   aura (drawn in game): glow + particles around the body · wisps: two will-o'-wisps circling around
 Object.assign(ITEMS, {
   out_wisp_hood: { name: 'Ma Trơi Tinh Nghịch', type: 'equip', slot: 'outfit', lv: 1, color: '#3fa891', price: 0,
@@ -162,7 +162,7 @@ Object.assign(ITEMS, {
     look: { boots: '#1e4a44', gloves: '#2a7a6a', robe: '#3fa891', trim: '#e8fff9', inner: '#2a7a6a', pants: '#1e4a44', hood: { c: '#3fa891', ghost: true }, wisps: '#8ff4dc' } },
   out_fox: { name: 'Hồ Ly Y', type: 'equip', slot: 'outfit', lv: 10, color: '#e8833a', price: 0,
     stats: { hp: 90, atk: 8, crit: 3 }, src: 'Cửu Vĩ Hồ Vương (Rừng Ma Trơi)',
-    look: { boots: '#5a2a1a', gloves: '#fff1d8', robe: '#e8833a', trim: '#fff1d8', inner: '#fff1d8', pants: '#5a2a1a', ears: '#e8833a', tail: '#e8833a', fur: '#fff6ea', pattern: { kind: 'cloud', c: '#fff1d8' } } },
+    look: { boots: '#5a2a1a', gloves: '#fff1d8', robe: '#e8833a', trim: '#fff1d8', inner: '#fff1d8', pants: '#5a2a1a', ears: '#e8833a', tail: '#e8833a', tails: 9, fur: '#fff6ea', pattern: { kind: 'cloud', c: '#fff1d8' } } },
   out_black_dragon: { name: 'Hắc Long Bào', type: 'equip', slot: 'outfit', lv: 14, color: '#2a2430', price: 0,
     stats: { atk: 18, def: 10, hp: 130 }, src: 'Hắc Quỷ Vương, Cương Thi Vương (Nghĩa Địa Cổ)',
     look: { boots: '#0e0c12', gloves: '#e2b85c', robe: '#17131e', trim: '#e2b85c', inner: '#7a1420', pants: '#0e0c12', cape: { c: '#8a1420', t: '#e2b85c' }, shoulder: '#2a2430', pattern: { kind: 'dragon', c: '#e2b85c' }, crown: { kind: 'dragon', c: '#e2b85c' }, aura: '#ffcf6a' } },
@@ -175,10 +175,10 @@ Object.assign(ITEMS, {
     look: { boots: '#efe6ee', gloves: '#ffffff', robe: '#fbf8f4', trim: '#f0bcd0', inner: '#ffffff', pants: '#efe6ee', sash: '#ffd6e4', pattern: { kind: 'fairy', c: '#f4b8cc' }, crown: { kind: 'fairy', c: '#f2dca0' }, aura: '#fff0f6', ribbons: { c1: '#ffffff', c2: '#ffc8dc' } } },
   out_peach_fairy: { name: 'Đào Hoa Tiên Y', type: 'equip', slot: 'outfit', lv: 15, color: '#ffd2e2', price: 0,
     stats: { hp: 150, mp: 150, atk: 14, crit: 3 }, src: 'Cửu Vĩ Hồ Vương, Cương Thi Vương, quái Tinh Anh (rất hiếm)',
-    look: { boots: '#f6dce6', gloves: '#ffffff', robe: '#ffd9e6', trim: '#ffffff', inner: '#fff4f8', pants: '#f6dce6', sash: '#ffffff', pattern: { kind: 'fairy', c: '#ffffff' }, crown: { kind: 'fairy', c: '#ffe2a0' }, aura: '#ffc0d8', ribbons: { c1: '#ffe0ec', c2: '#ffffff' } } },
+    look: { boots: '#f6dce6', gloves: '#ffffff', robe: '#ffd9e6', trim: '#ffffff', inner: '#fff4f8', pants: '#f6dce6', sash: '#ffffff', pattern: { kind: 'fairy', c: '#ffffff' }, crown: { kind: 'fairy', c: '#ffe2a0', art: 'peach' }, aura: '#ffc0d8', ribbons: { c1: '#ffe0ec', c2: '#ffffff' } } },
   out_white_fox: { name: 'Bạch Hồ Cừu', type: 'equip', slot: 'outfit', lv: 20, color: '#f4f6fa', price: 0,
     stats: { hp: 220, def: 16, atk: 12, res_ice: 15 }, src: 'Tuyết Sơn Ma Vương (Tuyết Sơn)',
-    look: { boots: '#5a6a7a', gloves: '#ffffff', robe: '#f4f6fa', trim: '#8aaed0', inner: '#dce8f4', pants: '#5a6a7a', fur: '#ffffff', hood: { c: '#ffffff', ears: true }, tail: '#ffffff', pattern: { kind: 'snow', c: '#9ab8d8' }, aura: '#d8f0ff' } },
+    look: { boots: '#5a6a7a', gloves: '#ffffff', robe: '#f4f6fa', trim: '#8aaed0', inner: '#dce8f4', pants: '#5a6a7a', fur: '#ffffff', hood: { c: '#ffffff', ears: true }, tail: '#ffffff', tails: 9, pattern: { kind: 'snow', c: '#9ab8d8' }, aura: '#d8f0ff' } },
   out_phoenix: { name: 'Phượng Vũ Y', type: 'equip', slot: 'outfit', lv: 24, color: '#c8241e', price: 0,
     stats: { atk: 26, hp: 180, crit: 3, res_fire: 20 }, src: 'Hỏa Kỳ Lân, Nham Ma Hỏa Thú (Hỏa Diệm Sơn)',
     look: { boots: '#4a0e0a', gloves: '#ffcf4a', robe: '#c8241e', trim: '#ffcf4a', inner: '#ff8a3a', pants: '#4a0e0a', cape: { c: '#ff7a2a', t: '#ffd84a', feather: true }, pattern: { kind: 'flame', c: '#ffcf4a' }, crown: { kind: 'phoenix', c: '#ffcf4a' }, aura: '#ff9a3a' } },

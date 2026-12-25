@@ -13,7 +13,7 @@ Last updated: 2026-11-11.
 - **One runtime dependency, `ws`** (WebSocket), plus `playwright-core` for tests. Plain Node (>= 22.13, for `node:sqlite`) and the browser canvas otherwise. Run `npm install` before `npm run dev` / `npm start`. **External libraries are allowed** (decision 6 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)); see the dependency policy there before adding one.
 - **Why it is built this way** (stack, saving queue vs. RabbitMQ/Kafka/Redis, decisions log, multiplayer plan): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everything online (protocol, shared monsters, reward rules, server-side damage, parties, personal loot, item custody, trades, database load, what is still client-side): [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md).
 - Online and offline run the **same game code**: monster AI (`shared/rules/mobsim.js`), damage (`shared/rules/combat.js`), loot (`shared/rules/loot.js`) and physics (`shared/rules/physics.js`) are shared modules that the server imports. Offline (file:// or the Claude artifact) the browser runs them; online the server does.
-- All graphics are drawn in code (canvas curves, cached as sprite sheets). There are no image files.
+- All graphics are drawn in code (canvas curves, cached as sprite sheets). There are no image files. The Taoist (`look.art: 'taoist'`) comes from pixel art packed as text in `gfx/humanoid/art/*.js` (generated data, not edited by hand) and assembled by `gfx/humanoid/pixelart.js`: parts are recoloured from the look, accessories are placed on per-frame anchors. A new hat look, crown kind or hood needs an entry in `art/gear.js` too, or the Taoist wears it invisibly.
 - Repo: `https://github.com/hoangtd185/ghost-gate-rpg`. Local copy on the owner's PC: `H:\Projects\quy-mon-quan`.
 - Playable web build: a Claude artifact (the `client/dist/artifact.html` build, saved through the artifact database).
 
@@ -104,7 +104,7 @@ client/src/
   game/bots.js       fake players (hunt, chat, change maps, reply to the player)
   game/chatter.js    context-aware NPC lines (no repeats) and NPC-to-NPC banter
   game/pet.js        the imp pet that picks up drops
-  gfx/               canvas drawing: humanoid.js + humanoid/ (chibi characters: frames, parts, outfit), cape.js (flowing capes),
+  gfx/               canvas drawing: humanoid.js + humanoid/ (chibi characters: frames, parts, outfit; pixelart.js + art/: pixel art characters), cape.js (flowing capes),
                      monsters.js + monsters/ (one file per region), backgrounds.js + backgrounds/ (theme, scenery, ground),
                      icons.js, pet.js, draw.js (toolkit)
   ui/premium.js      Vạn Bảo Các window (premium shop, check-in, try-on preview), mixed into GameUI

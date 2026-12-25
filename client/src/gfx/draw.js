@@ -108,6 +108,9 @@ export function makeSheet(fw, fh, count, drawFn, frames) {
 // Draws one frame of the sheet at (dx, dy) in logical units, optionally flipped
 export function drawFrame(ctx, sheet, f, dx, dy, flip = false) {
   const { img, fw, fh, s } = sheet;
+  if (sheet.slotW) { // a sheet bigger than the usual character frame: line up the feet and the body centre
+    dx += flip ? sheet.slotW - sheet.ox - fw : sheet.ox; dy += sheet.oy;
+  }
   // pixel art sheets are drawn without smoothing so every pixel stays sharp
   const smooth = ctx.imageSmoothingEnabled;
   if (sheet.pixel) ctx.imageSmoothingEnabled = false;

@@ -46,9 +46,12 @@ export class Humanoid {
   }
   frameIndex() {
     const fr = this.sheet.frames[this.anim];
-    if (this.anim === 'atk') return this.atkT > this.atkDur * 0.55 ? fr[0] : fr[1];
+    if (this.anim === 'atk') {
+      if (fr.length === 2) return this.atkT > this.atkDur * 0.55 ? fr[0] : fr[1];
+      return fr[clamp(Math.floor((1 - this.atkT / this.atkDur) * fr.length), 0, fr.length - 1)];
+    }
     const speed = this.anim === 'run' ? 13 : this.anim === 'walk' ? 9 : 2.2;
-    return fr[Math.floor(this.animT * speed) % fr.length];
+    return fr[Math.floor(Math.max(0, this.animT) * speed) % fr.length];
   }
   draw(ctx, camX, alpha = 1) {
     const f = this.frameIndex();
@@ -66,7 +69,7 @@ export class Humanoid {
   drawCape(ctx, camX, f, cape) {
     const now = performance.now(), dt = this.capeAt ? (now - this.capeAt) / 1000 : 0;
     this.capeAt = now;
-    const [ax, ay] = capeAnchor(f), face = this.facing < 0 ? -1 : 1;
+    const [ax, ay] = this.sheet.neck ? this.sheet.neck[f] : capeAnchor(f), face = this.facing < 0 ? -1 : 1;
     const left = this.x + this.w / 2 - HUM_W / 2;
     const wx = face > 0 ? left + ax : left + HUM_W - ax, wy = this.y + this.h - HUM_FEET + ay;
     this.cloth.update(wx, wy, face, this.vx || 0, dt, cape.len, this.y + this.h + 1);

@@ -18,7 +18,7 @@ export const CLASSES = {
     base: { str: 3, dex: 4, int: 9, vit: 5 },
     hpGrow: 11, mpGrow: 9,
     weapon: 'staff',
-    look: { robe: '#e6dcc4', trim: '#a1302a', pants: '#3a3428', hair: '#3a3028', hairStyle: 1, skin: '#f6d2b0', eye: '#8a4a30' },
+    look: { robe: '#e6dcc4', trim: '#a1302a', pants: '#3a3428', hair: '#3a3028', hairStyle: 1, skin: '#f6d2b0', eye: '#8a4a30', art: 'taoist' },
     skills: ['ta_basic', 'ta_thunder', 'ta_fire', 'ta_orbs'],
   },
   assassin: {
