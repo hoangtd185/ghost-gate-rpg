@@ -27,7 +27,7 @@ export const CLASSES = {
     base: { str: 4, dex: 9, int: 3, vit: 5 },
     hpGrow: 12, mpGrow: 5,
     weapon: 'dart',
-    look: { robe: '#2b2530', trim: '#6c8f4e', pants: '#1b181f', hair: '#3a1f1a', hairStyle: 2, skin: '#f0c8a2', eye: '#3a7a4a' },
+    look: { robe: '#2b2530', trim: '#6c8f4e', pants: '#1b181f', hair: '#3a1f1a', hairStyle: 2, skin: '#f0c8a2', eye: '#3a7a4a', art: 'assassin' },
     skills: ['as_basic', 'as_triple', 'as_dash', 'as_poison'],
   },
 };

@@ -1,9 +1,9 @@
-// Classes drawn from pixel art (Swordsman, Taoist): own sheet with a three-step strike, recoloured and dressed by the equipment.
+// Classes drawn from pixel art (Swordsman, Taoist, Assassin): own sheet with a three-step strike, recoloured and dressed by the equipment.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, newPage, openGame, shot } from './helpers.mjs';
 
-for (const cls of ['taoist', 'swordsman']) describe(`pixel art ${cls}`, { timeout: 60_000 }, () => {
+for (const cls of ['taoist', 'swordsman', 'assassin']) describe(`pixel art ${cls}`, { timeout: 60_000 }, () => {
   let browser, page, errors;
   const E = (js) => page.evaluate(js);
   const pixels = () => E("(() => { const s = __game().player.sheet; return s.img.getContext('2d').getImageData(0, 0, s.fw * s.s, s.fh * s.s).data.reduce((h, v) => (h * 31 + v) >>> 0, 7); })()");

@@ -375,7 +375,7 @@ client/
     gfx/
       draw.js           drawing toolkit: hi-res canvases, outlines, shading, gradients
       humanoid.js       chibi characters: drawBody, drawHumanoid, sprite sheet (humanoid/ has frames, parts, outfit;
-                        pixelart.js + art/ = characters made from stored pixel art: Swordsman, Taoist)
+                        pixelart.js + art/ = characters made from stored pixel art: all player classes)
       cape.js           flowing capes: cloth simulation + drawing, behind the character
       monsters.js       monster sprite sheets and the MAKERS table (monsters/ has one file per region)
       icons.js          item icons and projectiles
@@ -645,8 +645,8 @@ frames from the sheet to the screen. Drawing large and scaling down keeps everyt
 To change a class's robe colors, hair style or eye color, edit `look` in `shared/data/classes.js`
 (`robe`, `trim`, `hair`, `hairStyle` 0–5, `eye`, `skin`). NPC looks are in `shared/data/npcs.js`.
 
-The Swordsman and the Taoist are the exception: their frames are pixel art stored as packed text in `gfx/humanoid/art/` (still no image
-files) and put together by `gfx/humanoid/pixelart.js`, which recolours robe, trim, blade or staff ring, boots and gloves from the
+The three player classes are the exception: their frames are pixel art stored as packed text in `gfx/humanoid/art/` (still no image
+files) and put together by `gfx/humanoid/pixelart.js`, which recolours robe, trim, weapon metal, boots and gloves from the
 look and adds hats, hoods, crowns and outfit parts. A class uses it with `art: '<key>'` in its `look`.
 
 If you later want hand-drawn PNG art instead of code-drawn sprites, create sheets with the same shape

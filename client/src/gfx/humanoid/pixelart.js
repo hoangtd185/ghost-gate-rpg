@@ -8,9 +8,10 @@ import { makeCanvas } from '../draw.js';
 import { drawPattern } from './outfit.js';
 import { TAOIST_ART } from './art/taoist.js';
 import { SWORDSMAN_ART } from './art/swordsman.js';
+import { ASSASSIN_ART } from './art/assassin.js';
 import { GEAR_ART } from './art/gear.js';
 
-const PIXEL_ARTS = { taoist: TAOIST_ART, swordsman: SWORDSMAN_ART };
+const PIXEL_ARTS = { taoist: TAOIST_ART, swordsman: SWORDSMAN_ART, assassin: ASSASSIN_ART };
 const PX_CHARS = Array.from({ length: 92 }, (_, i) => String.fromCharCode(35 + i)).filter((c) => !'\\`<>$&\'"'.includes(c)).slice(0, 80);
 const PX_CODE = new Map(PX_CHARS.map((c, i) => [c, i]));
 
@@ -81,7 +82,7 @@ export function pixelArtSheet(look) {
   const pal = colors.slice();
   const tint = (name, hex) => {
     const ids = part.map((p, i) => (p === name ? i : -1)).filter((i) => i > 0), shades = ids.map((i) => colors[i]);
-    const use = name === 'robe' || name === 'trim' ? hexRgb(A.base[name]) : shades.slice().sort((a, b) => lumOf(a) - lumOf(b))[Math.floor(shades.length * 0.6)];
+    const use = name === 'robe' || name === 'trim' ? hexRgb((A.main || A.base)[name]) : shades.slice().sort((a, b) => lumOf(a) - lumOf(b))[Math.floor(shades.length * 0.6)];
     recolored(shades, use, hex).forEach((c, k) => { pal[ids[k]] = c; });
   };
   for (const name of ['robe', 'trim']) if (look[name] && look[name] !== A.base[name]) tint(name, look[name]);
