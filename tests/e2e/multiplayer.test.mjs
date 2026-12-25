@@ -71,7 +71,7 @@ describe('multiplayer presence and chat', { timeout: 180_000 }, () => {
     await B.page.evaluate("(() => { const w = __game(); w.ch.equip.outfit = { uid: 'mpout1', id: 'out_peach_fairy', qty: 1, r: 3, b: {} }; w.recalc(); w.player.refreshLook(); w.hooks.save(); })()");
     assert.ok(await until(B.page, '!__game().ch.equip.outfit', 6000), 'the server answer removes it from B');
     await A.page.waitForTimeout(500);
-    assert.ok(!(await A.page.evaluate(`__game().remotes.get('${idB}').look.ribbons`)), 'A never sees it');
+    assert.ok(!(await A.page.evaluate(`__game().remotes.get('${idB}').look.sash`)), 'A never sees it');
   });
 
   it('a player on another map is not shown; world chat still arrives', async () => {

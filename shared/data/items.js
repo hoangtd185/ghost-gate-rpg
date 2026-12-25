@@ -169,13 +169,13 @@ Object.assign(ITEMS, {
   out_jade_lotus: { name: 'Thanh Liên Tiên Y', type: 'equip', slot: 'outfit', lv: 18, color: '#9fe8c8', price: 0,
     stats: { atk: 16, hp: 130, mp: 160, res_fire: 8, res_ice: 8, res_thunder: 8, res_poison: 8 }, src: 'Quái Tinh Anh (rất hiếm), Băng Dực Vương, Bạch Diện Quỷ Chủ',
     look: { boots: '#cfe8dc', gloves: '#ffffff', robe: '#e2f6ec', trim: '#4fb88a', inner: '#ffffff', pants: '#cfe8dc', sash: '#9fe8c8', pattern: { kind: 'lotus', c: '#ff9ac0' }, crown: { kind: 'lotus', c: '#ff9ac0' }, aura: '#9fffd8' } },
-  // Fairy robes: silk ribbons flowing around the body (ribbons, animated in game), fairy hairpin, petal aura
+  // Fairy robes: a silk sash floating behind the back, fairy hairpin, petal aura
   out_rainbow_fairy: { name: 'Nghê Thường Tiên Y', type: 'equip', slot: 'outfit', lv: 15, color: '#fbf8f4', price: 0,
     stats: { hp: 150, mp: 150, atk: 14, crit: 3 }, src: 'Tuyết Sơn Ma Vương, Băng Dực Vương, Bạch Diện Quỷ Chủ',
-    look: { boots: '#efe6ee', gloves: '#ffffff', robe: '#fbf8f4', trim: '#f0bcd0', inner: '#ffffff', pants: '#efe6ee', sash: '#ffd6e4', pattern: { kind: 'fairy', c: '#f4b8cc' }, crown: { kind: 'fairy', c: '#f2dca0' }, aura: '#fff0f6', ribbons: { c1: '#ffffff', c2: '#ffc8dc' } } },
+    look: { boots: '#efe6ee', gloves: '#ffffff', robe: '#fbf8f4', trim: '#f0bcd0', inner: '#ffffff', pants: '#efe6ee', sash: '#ffd6e4', pattern: { kind: 'fairy', c: '#f4b8cc' }, crown: { kind: 'fairy', c: '#f2dca0' }, aura: '#fff0f6' } },
   out_peach_fairy: { name: 'Đào Hoa Tiên Y', type: 'equip', slot: 'outfit', lv: 15, color: '#ffd2e2', price: 0,
     stats: { hp: 150, mp: 150, atk: 14, crit: 3 }, src: 'Cửu Vĩ Hồ Vương, Cương Thi Vương, quái Tinh Anh (rất hiếm)',
-    look: { boots: '#f6dce6', gloves: '#ffffff', robe: '#ffd9e6', trim: '#ffffff', inner: '#fff4f8', pants: '#f6dce6', sash: '#ffffff', pattern: { kind: 'fairy', c: '#ffffff' }, crown: { kind: 'fairy', c: '#ffe2a0', art: 'peach' }, aura: '#ffc0d8', ribbons: { c1: '#ffe0ec', c2: '#ffffff' } } },
+    look: { boots: '#f6dce6', gloves: '#ffffff', robe: '#ffd9e6', trim: '#ffffff', inner: '#fff4f8', pants: '#f6dce6', sash: '#ffffff', pattern: { kind: 'fairy', c: '#ffffff' }, crown: { kind: 'fairy', c: '#ffe2a0', art: 'peach' }, aura: '#ffc0d8' } },
   out_white_fox: { name: 'Bạch Hồ Cừu', type: 'equip', slot: 'outfit', lv: 20, color: '#f4f6fa', price: 0,
     stats: { hp: 220, def: 16, atk: 12, res_ice: 15 }, src: 'Tuyết Sơn Ma Vương (Tuyết Sơn)',
     look: { boots: '#5a6a7a', gloves: '#ffffff', robe: '#f4f6fa', trim: '#8aaed0', inner: '#dce8f4', pants: '#5a6a7a', fur: '#ffffff', hood: { c: '#ffffff', ears: true }, tail: '#ffffff', tails: 9, pattern: { kind: 'snow', c: '#9ab8d8' }, aura: '#d8f0ff' } },
@@ -190,7 +190,7 @@ Object.assign(ITEMS, {
 // ===== Capes: their own equipment slot (worn together with an outfit), flowing cloth drawn live (gfx/cape.js) =====
 // cape: { c, c2, t, len, w, hem, motif, mc, alpha, lining, fx } — see the top of gfx/cape.js.
 // A cape replaces an outfit's own cape (Hắc Long Bào, Phượng Vũ Y, Huyết Nguyệt Chiến Giáp); everything else of the
-// outfit stays (hood, tail, ribbons, aura).
+// outfit stays (hood, tail, sash, aura).
 Object.assign(ITEMS, {
   cape_traveler: { name: 'Áo Choàng Lữ Khách', type: 'equip', slot: 'cape', lv: 1, color: '#8a6a48', price: 0,
     stats: { hp: 20, def: 2 }, src: 'Thêu ở Tú Nương (Làng Trúc Lâm)',

@@ -3,10 +3,11 @@ import { GROUND_Y } from '../../../../shared/data/maps.js';
 import { ITEMS } from '../../../../shared/data/items.js';
 import { AFFIXES } from '../../../../shared/data/affixes.js';
 import { drawPortal, drawLayer, VIEW_W, VIEW_H } from '../../gfx/backgrounds.js';
+import { drawWisp } from '../../gfx/wisp.js';
 import { projSprite, itemIcon, iconForItem } from '../../gfx/icons.js';
 import { npcMarker, questStatus } from '../../../../shared/rules/character.js';
 import { rand } from '../../../../shared/util.js';
-import { dist2, rbg, rgbaHex, PROJ_GLOW } from './helpers.js';
+import { dist2, rgbaHex, PROJ_GLOW } from './helpers.js';
 
 export const RenderWorld = {
   // ================= DRAWING =================
@@ -74,14 +75,10 @@ export const RenderWorld = {
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.cx - cam, p.y + p.h - 2, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
     }
     const blinkP = p.invuln > 0 && !p.dead && Math.floor(t * 20) % 2;
-    if (look.ribbons && !p.dead && !blinkP) this.drawRibbons(ctx, p, cam, look.ribbons, false);
     if (!blinkP) p.draw(ctx, cam, p.dead ? 0.5 : 1);
-    if (look.ribbons && !p.dead && !blinkP) this.drawRibbons(ctx, p, cam, look.ribbons, true);
-    if (look.wisps && !p.dead) for (let i = 0; i < 2; i++) { // two will-o'-wisps circling around
-      const a = t * 2.2 + i * Math.PI, wx = p.cx - cam + Math.cos(a) * 18, wy = p.cy - 6 + Math.sin(a * 1.3) * 7;
-      const g = ctx.createRadialGradient(wx, wy, 0.5, wx, wy, 6);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, rgbaHex(look.wisps, 0.9)); g.addColorStop(1, rgbaHex(look.wisps, 0));
-      ctx.fillStyle = g; ctx.fillRect(wx - 6, wy - 6, 12, 12);
+    if (look.wisps && !p.dead) for (let i = 0; i < 2; i++) { // two will-o'-wisps circling the body, clear of the face
+      const a = t * 2.2 + i * Math.PI;
+      drawWisp(ctx, p.cx - cam + Math.cos(a) * 25, p.cy + 2 + Math.sin(a * 1.3) * 6, look.wisps, t + i * 0.4);
     }
     if (p.dashT > 0) { ctx.globalAlpha = 0.3; p.draw(ctx, cam + p.dashVx * 0.03); ctx.globalAlpha = 1; }
     if (this.pet) this.pet.draw(ctx, cam);
@@ -194,72 +191,6 @@ export const RenderWorld = {
       ctx.fillText(a.name, cx + w / 2, y);
       cx += w + 2;
     });
-  },
-
-  // Fairy ribbons circling the body: back half drawn before the character, front half after, two ribbon tails flowing in the wind
-  drawRibbons(ctx, p, cam, rb, front) {
-    const t = this.time, cx = p.cx - cam, cy = p.y + p.h * 0.5;
-    const moving = Math.abs(p.vx) > 5;
-    const pt = (a) => {
-      const wave = Math.sin(a * 2 + t * 2.4) * 2.2;
-      return [cx + Math.cos(a) * (21 + Math.sin(a * 3 + t * 1.7) * 2), cy + 1 + Math.sin(a) * 6 + wave - Math.cos(a) * 3];
-    };
-    const band = (a0, a1, w0) => {
-      const n = 18;
-      const top = [], bot = [];
-      for (let i = 0; i <= n; i++) {
-        const a = a0 + (a1 - a0) * i / n, [x, y] = pt(a);
-        const w = w0 * (0.55 + 0.45 * Math.sin(a * 2 + t * 3) ** 2);
-        top.push([x, y - w]); bot.push([x, y + w]);
-      }
-      const path = new Path2D();
-      top.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
-      for (let i = bot.length - 1; i >= 0; i--) path.lineTo(bot[i][0], bot[i][1]);
-      path.closePath();
-      const g = ctx.createLinearGradient(cx - 22, 0, cx + 22, 0);
-      g.addColorStop(0, rbg(rb.c1, front ? 0.92 : 0.7)); g.addColorStop(0.5, rbg(rb.c2, front ? 0.95 : 0.72)); g.addColorStop(1, rbg(rb.c1, front ? 0.92 : 0.7));
-      ctx.fillStyle = g; ctx.fill(path);
-      ctx.strokeStyle = rbg('#d8a0b8', front ? 0.55 : 0.35); ctx.lineWidth = 0.5; ctx.stroke(path);
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.6;
-      ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + 0.6) : ctx.moveTo(x, y + 0.6))); ctx.stroke();
-    };
-    ctx.save();
-    // ribbon loop: a ∈ (0, π) is the half in front of the body
-    if (front) band(0.05, Math.PI - 0.05, 1.7);
-    else {
-      // ribbon arch curving behind the head, both ends hanging down to elbow height
-      const arch = new Path2D(), sway = Math.sin(t * 1.8) * 1.5;
-      arch.moveTo(cx - 17, cy + 4);
-      arch.bezierCurveTo(cx - 30 + sway, cy - 46, cx + 30 + sway, cy - 46, cx + 17, cy + 4);
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = rbg('#d8a0b8', 0.45); ctx.lineWidth = 3.6; ctx.stroke(arch);
-      const ga = ctx.createLinearGradient(0, cy - 34, 0, cy + 4);
-      ga.addColorStop(0, rbg(rb.c2, 0.85)); ga.addColorStop(1, rbg(rb.c1, 0.85));
-      ctx.strokeStyle = ga; ctx.lineWidth = 2.6; ctx.stroke(arch);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.7; ctx.stroke(arch);
-      ctx.restore();
-      band(Math.PI + 0.05, Math.PI * 2 - 0.05, 1.5);
-      // two ribbon tails flowing behind the back
-      const dir = -p.facing;
-      for (let k = 0; k < 2; k++) {
-        const sx = cx + dir * 14, sy = cy + 2 + k * 5;
-        const len = moving ? 34 : 24;
-        const path = new Path2D();
-        const pts = [];
-        for (let i = 0; i <= 12; i++) {
-          const u = i / 12;
-          pts.push([sx + dir * u * len, sy + u * (moving ? 2 : 14) + Math.sin(u * 5 - t * 5 + k * 1.5) * 3 * u]);
-        }
-        const wd = (i) => 1.5 * (1 - (i / 12) * 0.6); // ribbon tail tapers off
-        pts.forEach(([x, y], i) => (i ? path.lineTo(x, y - wd(i)) : path.moveTo(x, y - wd(i))));
-        for (let i = pts.length - 1; i >= 0; i--) path.lineTo(pts[i][0], pts[i][1] + wd(i));
-        path.closePath();
-        ctx.fillStyle = rbg(k ? rb.c1 : rb.c2, 0.85); ctx.fill(path);
-        ctx.strokeStyle = rbg('#d8a0b8', 0.4); ctx.lineWidth = 0.5; ctx.stroke(path);
-      }
-    }
-    ctx.restore();
   },
 
   // Seal on a portal that is not open yet

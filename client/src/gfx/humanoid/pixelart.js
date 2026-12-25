@@ -33,11 +33,13 @@ const lumOf = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 
 // The shades of a part moved to another colour: darker and lighter steps keep their distance to the main shade
 function recolored(shades, main, hex) {
-  const l0 = lumOf(main);
   let to = hexRgb(hex);
+  const pale = lumOf(to) > 205; // near-white cloth: soft bluish shadows, or its shades would melt into plain white
+  const l0 = pale ? Math.max(...shades.map(lumOf)) : lumOf(main);
   if (lumOf(to) < 60) to = to.map((v) => v + (255 - v) * 0.13); // very dark cloth still needs visible folds
   return shades.map((c) => {
     const t = lumOf(c) / l0;
+    if (pale && t > 0.38) { const k = (1 - t) * 0.42; return [to[0] * (1 - k * 1.15), to[1] * (1 - k), to[2] * (1 - k * 0.7)].map(Math.round); }
     return to.map((v) => Math.round(t <= 1 ? v * t : v + (255 - v) * Math.min(0.6, (t - 1) * 0.7)));
   });
 }
@@ -61,6 +63,14 @@ function unpackedGear(name) {
   return unpacked.get('gear ' + name);
 }
 
+// A piece of gear as a small canvas, in its own colours
+export function gearPixels(name) {
+  const G = unpackedGear(name), { c, ctx } = makeCanvas(G.w, G.h), img = ctx.createImageData(G.w, G.h);
+  G.px.forEach((n, i) => { if (n) img.data.set([...G.colors[n], 255], i * 4); });
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
 // Gear with its main colour replaced
 function tintedGear(name, hex) {
   const G = unpackedGear(name);
@@ -73,6 +83,18 @@ function tintedGear(name, hex) {
 const HAT_GEAR = { band: 'band', conical: 'conical', helm: 'helm', daoist: 'daoist' };
 const OVER_GEAR = new Set(['wood', 'metal', 'tassel', 'hand']); // held in front of everything
 const HEAD_PARTS = new Set(['skin', 'face', 'hair']);
+
+// Half mask over the left side of the face, relative to the head anchor; null where the face shows
+const MASK_RED = [[74, 12, 24], [138, 22, 40], [196, 44, 58]], MASK_GOLD = [232, 190, 96];
+function halfMaskColor(x, y) {
+  const right = 29 - Math.max(0, y - 38) * 0.75, bottom = 47 - Math.max(0, x - 18) * 0.35;
+  if (x > right || y < 25 || y > bottom) return null;
+  if (((x - 20.5) / 6.2) ** 2 + ((y - 33) / 5) ** 2 < 1) return null;
+  if (x > right - 1.6 || y > bottom - 1.4) return MASK_GOLD;
+  if (((x - 20.5) / 7.4) ** 2 + ((y - 33) / 6.2) ** 2 < 1) return MASK_RED[0];
+  if (y > 39 && Math.abs(x - 20) < 1.2) return MASK_GOLD; // a painted tear below the eye
+  return MASK_RED[y < 29 || x < 16 ? 2 : 1];
+}
 
 export function hasPixelArt(look) { return !!PIXEL_ARTS[look.art]; }
 
@@ -90,12 +112,11 @@ export function pixelArtSheet(look) {
   if (look.boots) { tint('boot', look.boots); if (A.pal.leather) tint('leather', look.boots); }
   if (look.gloves) tint('hand', look.gloves);
   // ---- accessories ----
-  const under = [], body = [], face = [], top = [];
+  const under = [], body = [], top = [];
   if (look.sash) under.push(tintedGear('silk', look.sash));
   if (look.tail) under.push(tintedGear(look.tails > 1 ? 'tails' : 'tail', look.tail));
   if (look.fur) body.push(tintedGear('fur', look.fur));
   if (look.shoulder) body.push(tintedGear('shl', look.shoulder), tintedGear('shr', look.shoulder));
-  if (look.halfmask) face.push(tintedGear('mask'));
   const cover = look.hood ? tintedGear(look.hood.ghost ? 'ghost' : 'foxhood', look.hood.c) : !look.crown && HAT_GEAR[look.hat] ? tintedGear(HAT_GEAR[look.hat], look.hat === 'conical' ? null : look.hatColor) : null;
   if (cover) {
     top.push(cover);
@@ -155,14 +176,16 @@ export function pixelArtSheet(look) {
     each((x, y, n, p) => { if (!hidden(x, y, p)) set(x0 + x, y, pal[n]); });
     if (look.pattern) vector((c) => drawPattern(c, 0, 0, look.pattern, 0), 'robe');
     body.forEach((g) => put(g));
-    // half mask: only over the left half of the face, the eyes stay visible
-    face.forEach((g) => put(g, (x, y) => x < an[0] + 32 && y > an[1] + 24 && HEAD_PARTS.has(part[px[base + y * w + x]]) && part[px[base + y * w + x]] !== 'hair'));
-    if (body.length || face.length) each((x, y, n, p) => {
+    if (look.halfmask) each((x, y, n, p) => { // lacquered half mask with a gold rim, only on the face; the eye stays visible
+      const c = p === 'skin' || p === 'face' ? halfMaskColor(x - an[0], y - an[1]) : null;
+      if (c) set(x0 + x, y, c);
+    });
+    if (body.length) each((x, y, n, p) => {
       if (hidden(x, y, p)) return;
-      if (p === 'hair' || (p === 'back' && y < an[7]) || (face.length && p === 'face' && y > an[1] + 27 && y < an[1] + 42) || (!face.length && HEAD_PARTS.has(p) && y < an[1] + 49)) set(x0 + x, y, pal[n]);
+      if (p === 'hair' || (p === 'back' && y < an[7]) || (!look.halfmask && HEAD_PARTS.has(p) && y < an[1] + 49)) set(x0 + x, y, pal[n]);
     });
     top.forEach((g) => put(g));
-    if (body.length || face.length || top.length) each((x, y, n, p) => { if (OVER_GEAR.has(p)) set(x0 + x, y, pal[n]); });
+    if (body.length || top.length) each((x, y, n, p) => { if (OVER_GEAR.has(p)) set(x0 + x, y, pal[n]); });
   }
   ctx.putImageData(img, 0, 0);
   // ox / oy: where the sheet lies relative to a normal character frame (68 wide, feet at y = 60)

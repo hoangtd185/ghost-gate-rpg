@@ -62,7 +62,7 @@ export class Humanoid {
     if (alpha < 1) ctx.globalAlpha = alpha;
     if (cape) this.drawCape(ctx, camX, f, cape);
     drawFrame(ctx, this.sheet, f, dx, dy, this.facing < 0);
-    if (cape) this.cloth.drawClasp(ctx, camX, cape, this.facing < 0 ? -1 : 1);
+    if (cape && !this.sheet.neck) this.cloth.drawClasp(ctx, camX, cape, this.facing < 0 ? -1 : 1);
     ctx.restore();
   }
   // Moves the cloth with the body (time since the last frame drawn), then draws it behind the sprite
@@ -72,8 +72,13 @@ export class Humanoid {
     const [ax, ay] = this.sheet.neck ? this.sheet.neck[f] : capeAnchor(f), face = this.facing < 0 ? -1 : 1;
     const left = this.x + this.w / 2 - HUM_W / 2;
     const wx = face > 0 ? left + ax : left + HUM_W - ax, wy = this.y + this.h - HUM_FEET + ay;
-    this.cloth.update(wx, wy, face, this.vx || 0, dt, cape.len, this.y + this.h + 1);
-    this.cloth.draw(ctx, camX, cape, face);
+    const feet = this.y + this.h, sh = this.sheet;
+    // pixel art capes reach the ankles while hanging and stretch out while running
+    const fly = Math.min(1, Math.abs(this.vx || 0) / 110), hang = feet - wy - 1;
+    this.capeLen = (this.capeLen || hang) + ((hang + (cape.len * 1.35 - hang) * fly) - (this.capeLen || hang)) * Math.min(1, dt * 8);
+    this.cloth.update(wx, wy, face, this.vx || 0, dt, sh.neck ? this.capeLen : cape.len, feet + 1);
+    if (sh.neck) this.cloth.drawPixels(ctx, camX, cape, face, left - camX + sh.ox, feet - HUM_FEET + sh.oy, feet - 0.5);
+    else this.cloth.draw(ctx, camX, cape, face);
   }
 }
 
