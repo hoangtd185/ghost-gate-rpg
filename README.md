@@ -379,8 +379,10 @@ client/
       cape.js           flowing capes: cloth simulation + drawing, behind the character
       capepixels.js     the same capes drawn as pixel art, for the pixel art characters
       wisp.js           will-o'-wisps circling some outfits
+      skillfx.js        skill effects as pixel art: sword arcs, magic circle, golden bell, lightning, dash shadows, poison fog
+      skillshots.js     flying skills as pixel art: sword wave, fire dragon, thunder orb
       monsters.js       monster sprite sheets and the MAKERS table (monsters/ has one file per region)
-      icons.js          item icons and projectiles
+      icons.js          item icons and the plain projectiles
       backgrounds.js    map graphics builder and portals (backgrounds/ has theme, scenery, ground)
     game/
       traps.js          event traps on a shared clock: spikes, flames, teeth, lasers, gas, wheels, rocks, fireballs, slabs, mud
