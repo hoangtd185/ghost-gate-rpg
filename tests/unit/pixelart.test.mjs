@@ -3,11 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { unpackPixels } from '../../client/src/gfx/humanoid/pixelart.js';
 import { TAOIST_ART } from '../../client/src/gfx/humanoid/art/taoist.js';
+import { SWORDSMAN_ART } from '../../client/src/gfx/humanoid/art/swordsman.js';
 import { GEAR_ART } from '../../client/src/gfx/humanoid/art/gear.js';
 import { ITEMS } from '../../shared/data/items.js';
 
-test('Taoist frames unpack to the exact size with known colours only', () => {
-  const A = TAOIST_ART, px = unpackPixels(A.px, A.w * A.h * A.count);
+for (const [name, A] of Object.entries({ taoist: TAOIST_ART, swordsman: SWORDSMAN_ART })) test(`${name} frames unpack to the exact size with known colours only`, () => {
+  const px = unpackPixels(A.px, A.w * A.h * A.count);
   const colors = Object.values(A.pal).join(' ').split(' ').length;
   assert.ok(px.every((n) => n <= colors));
   for (let f = 0; f < A.count; f++) assert.ok(px.subarray(f * A.w * A.h, (f + 1) * A.w * A.h).some((n) => n), `frame ${f} is not empty`);

@@ -9,7 +9,7 @@ export const CLASSES = {
     base: { str: 8, dex: 4, int: 3, vit: 7 },
     hpGrow: 16, mpGrow: 4,
     weapon: 'sword',
-    look: { robe: '#2f4f73', trim: '#c9a24a', pants: '#232838', hair: '#17110c', hairStyle: 0, skin: '#f6d2b0', eye: '#2a4a8a' },
+    look: { robe: '#2f4f73', trim: '#c9a24a', pants: '#232838', hair: '#17110c', hairStyle: 0, skin: '#f6d2b0', eye: '#2a4a8a', art: 'swordsman' },
     skills: ['sw_basic', 'sw_combo', 'sw_wave', 'sw_guard'],
   },
   taoist: {

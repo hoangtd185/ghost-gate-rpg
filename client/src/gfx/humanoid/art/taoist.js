@@ -4,6 +4,7 @@ export const TAOIST_ART = {
   w: 188, h: 160, s: 2.2, ax: 96, ay: 156, count: 21,
   frames: { idle: [0, 1, 0, 1, 0, 2], walk: [3, 4, 5, 6, 7, 8], jump: [9], atk: [10, 20, 11, 11], hurt: [12], sit: [13], run: [14, 15, 16, 17, 18, 19] },
   base: { robe: '#e6dcc4', trim: '#a1302a' }, // look colours drawn as they are
+  loosePin: true, // the wooden hairpin makes room for a crown
   pal: {
     fix: '5a2725 c8612b f5bd53 461c1d a47256 854d30 d6b69b 331a19 df9444',
     robe: 'e9dbc0 c3a681 a58164 b99a76 d9c3a3 e6d6b9 cab18f',

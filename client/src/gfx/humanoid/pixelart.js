@@ -7,9 +7,10 @@
 import { makeCanvas } from '../draw.js';
 import { drawPattern } from './outfit.js';
 import { TAOIST_ART } from './art/taoist.js';
+import { SWORDSMAN_ART } from './art/swordsman.js';
 import { GEAR_ART } from './art/gear.js';
 
-const PIXEL_ARTS = { taoist: TAOIST_ART };
+const PIXEL_ARTS = { taoist: TAOIST_ART, swordsman: SWORDSMAN_ART };
 const PX_CHARS = Array.from({ length: 92 }, (_, i) => String.fromCharCode(35 + i)).filter((c) => !'\\`<>$&\'"'.includes(c)).slice(0, 80);
 const PX_CODE = new Map(PX_CHARS.map((c, i) => [c, i]));
 
@@ -85,7 +86,7 @@ export function pixelArtSheet(look) {
   };
   for (const name of ['robe', 'trim']) if (look[name] && look[name] !== A.base[name]) tint(name, look[name]);
   if (look.weaponColor) tint('metal', look.weaponColor);
-  if (look.boots) tint('boot', look.boots);
+  if (look.boots) { tint('boot', look.boots); if (A.pal.leather) tint('leather', look.boots); }
   if (look.gloves) tint('hand', look.gloves);
   // ---- accessories ----
   const under = [], body = [], face = [], top = [];
@@ -141,7 +142,7 @@ export function pixelArtSheet(look) {
       }
     }
     const hidden = (x, y, p) => {
-      if (!cover) return !!look.crown && p === 'pin';
+      if (!cover) return !!look.crown && !!A.loosePin && p === 'pin';
       if (p === 'bun' || p === 'pin') return true;
       if (p === 'back') { // the loose hair: gone under a hood (except at the neck), free below a hat
         return look.hood ? !(x > an[0] - 2 && y > an[1] + 42 && y < an[1] + 60) : y < an[1] + 14;

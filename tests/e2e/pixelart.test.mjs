@@ -1,9 +1,9 @@
-// The Taoist is drawn from pixel art: own sheet with a three-step staff strike, recoloured and dressed by the equipment.
+// Classes drawn from pixel art (Swordsman, Taoist): own sheet with a three-step strike, recoloured and dressed by the equipment.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, newPage, openGame, shot } from './helpers.mjs';
 
-describe('pixel art Taoist', { timeout: 60_000 }, () => {
+for (const cls of ['taoist', 'swordsman']) describe(`pixel art ${cls}`, { timeout: 60_000 }, () => {
   let browser, page, errors;
   const E = (js) => page.evaluate(js);
   const pixels = () => E("(() => { const s = __game().player.sheet; return s.img.getContext('2d').getImageData(0, 0, s.fw * s.s, s.fh * s.s).data.reduce((h, v) => (h * 31 + v) >>> 0, 7); })()");
@@ -11,7 +11,7 @@ describe('pixel art Taoist', { timeout: 60_000 }, () => {
   before(async () => {
     browser = await launch();
     ({ page, errors } = await newPage(browser));
-    await openGame(page, 'taoist', 'Dao Si');
+    await openGame(page, cls, 'Pixel');
     await E('(() => { const w = __game(); w.player.invuln = 1e9; w.monsters.length = 0; })()');
   });
   after(() => browser?.close());
@@ -28,7 +28,7 @@ describe('pixel art Taoist', { timeout: 60_000 }, () => {
       seen.add(await pixels());
     }
     assert.equal(seen.size, 5);
-    await shot(page, 'pixelart.png');
+    await shot(page, `pixelart-${cls}.png`);
   });
 
   it('no errors on the page', () => assert.deepEqual(errors, []));
