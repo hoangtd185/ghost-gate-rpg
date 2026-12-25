@@ -375,7 +375,8 @@ client/
     gfx/
       draw.js           drawing toolkit: hi-res canvases, outlines, shading, gradients
       humanoid.js       chibi characters: drawBody, drawHumanoid, sprite sheet (humanoid/ has frames, parts, outfit;
-                        pixelart.js + art/ = characters made from stored pixel art: all player classes)
+                        pixelart.js + art/ = characters made from stored pixel art: all player classes;
+                        pixeltails.js = their nine fox tails, swaying)
       cape.js           flowing capes: cloth simulation + drawing, behind the character
       capepixels.js     the same capes drawn as pixel art, for the pixel art characters
       wisp.js           will-o'-wisps circling some outfits
@@ -578,7 +579,7 @@ The server ranks every player's damage to the event's monsters; a panel shows th
 | Nghê Thường Tiên Y (white fairy) | 15 | Crafting · 1.5–2% from Tuyết Sơn Ma Vương, Băng Dực Vương, Bạch Diện Quỷ Chủ |
 | Đào Hoa Tiên Y (pink fairy) | 15 | Crafting · 1.5–2% from Cửu Vĩ Hồ Vương, Cương Thi Vương |
 | Thanh Liên Tiên Y | 18 | Băng Dực Vương 8%, Bạch Diện Quỷ Chủ 4%, elites 0.4% |
-| Bạch Hồ Cừu | 20 | Tuyết Sơn Ma Vương 7% |
+| Bạch Hồ Cừu (nine white fox tails) | 20 | Tuyết Sơn Ma Vương 7% |
 | Phượng Vũ Y | 24 | Hỏa Kỳ Lân 4%, Nham Ma Hỏa Thú 6% |
 | Huyết Nguyệt Chiến Giáp | 28 | Huyền Cơ 4%, Huyết Thi Tướng 6%, Bạch Diện Quỷ Chủ 7% |
 

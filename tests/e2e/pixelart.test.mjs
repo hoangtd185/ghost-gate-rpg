@@ -31,5 +31,15 @@ for (const cls of ['taoist', 'swordsman', 'assassin']) describe(`pixel art ${cls
     await shot(page, `pixelart-${cls}.png`);
   });
 
+  it('the nine tails sway with time and close while running', async () => {
+    const seen = await E(`(() => { const p = __game().player, now = performance.now;
+      __game().ch.equip.outfit = { uid: 'o9', id: 'out_fox', qty: 1, r: 0, b: {} }; p.refreshLook();
+      const draw = (ms, trail) => { const c = document.createElement('canvas'); c.width = 160; c.height = 120; const x = c.getContext('2d');
+        performance.now = () => ms; p.vx = trail * 1000; p.tailTrail = trail; p.drawTails(x, 40, 30, 0);
+        return x.getImageData(0, 0, 160, 120).data.reduce((h, v) => (h * 31 + v) >>> 0, 7); };
+      try { return [draw(1000, 0), draw(2000, 0), draw(1000, 1), draw(1000, 0)]; } finally { performance.now = now; p.vx = 0; } })()`);
+    assert.notEqual(seen[0], seen[1], 'moves with time'); assert.notEqual(seen[0], seen[2], 'closes while running'); assert.equal(seen[0], seen[3]);
+  });
+
   it('no errors on the page', () => assert.deepEqual(errors, []));
 });
