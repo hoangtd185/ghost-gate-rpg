@@ -25,7 +25,7 @@ export const TUTORIAL_QUESTS = {
     text: 'Uống thử 2 bình thuốc.',
     hint: 'Nhấn 1 để uống bình máu, 2 để uống bình linh khí. Giữ ↓ khi đứng yên để ngồi nghỉ, hồi máu nhanh gấp 3.',
     intro: [
-      ['healer', 'Bà cho con thêm ba bình máu. Đánh nhau mà thấy máu đỏ vơi đi thì nhấn phím 1 mà uống, phím 2 là bình linh khí.'],
+      ['healer', 'Bà cho con thêm ba bình máu. Đánh nhau mà thấy máu đỏ vơi đi thì nhấn phím 1 mà uống, phím 2 là bình linh khí. Trên điện thoại thì chạm thẳng vào bình.'],
       ['healer', 'Hết thuốc thì ngồi xuống (giữ ↓) nghỉ một lát, máu sẽ hồi nhanh gấp ba. Ở trong làng còn nhanh hơn nữa.'],
       ['healer', 'Uống thử hai bình cho quen tay đi.'],
     ],
@@ -52,7 +52,7 @@ export const TUTORIAL_QUESTS = {
     hint: 'Nhấn C để mở bảng Nhân vật, bấm dấu + cạnh chỉ số. {cls} nên ưu tiên {main}, thêm ít Thể để chịu đòn.',
     intro: [
       ['elder', `Lên cấp rồi đấy! Mỗi cấp con được ${GAME.player.statPointsPerLevel} điểm tiềm năng.`],
-      ['elder', 'Mở bảng Nhân vật (phím C) mà cộng. {cls} như con thì cần {main} nhất. Thể thì ai cũng cần, để chịu đòn.'],
+      ['elder', 'Mở bảng Nhân vật (phím C, hoặc nút ☰) mà cộng. {cls} như con thì cần {main} nhất. Thể thì ai cũng cần, để chịu đòn.'],
       ['elder', 'Cộng thử ba điểm cho lão xem.'],
     ],
     outro: [['elder', 'Người khỏe ra hẳn! Nhớ cộng hết điểm mỗi lần lên cấp.']],
@@ -64,8 +64,8 @@ export const TUTORIAL_QUESTS = {
     hint: 'Nhấn K, bấm dấu + cạnh kỹ năng. Đánh thường bằng Z/J (giữ để đánh liên tục), kỹ năng bằng A, S, D.',
     intro: [
       ['priest', 'Ngươi có căn cơ. Mỗi lần lên cấp, ngươi ngộ ra thêm một điểm kỹ năng.'],
-      ['priest', 'Mở bảng Kỹ năng (phím K) mà nâng. Chiêu càng cao cấp càng mạnh. Chiêu mới sẽ tự mở khi đủ cấp.'],
-      ['priest', 'Kỹ năng dùng bằng phím A, S, D. Đánh thường là Z hoặc J.'],
+      ['priest', 'Mở bảng Kỹ năng (phím K, hoặc nút ☰) mà nâng. Chiêu càng cao cấp càng mạnh. Chiêu mới sẽ tự mở khi đủ cấp.'],
+      ['priest', 'Kỹ năng dùng bằng phím A, S, D. Đánh thường là Z hoặc J. Trên điện thoại, các nút chiêu nằm quanh nút Đánh.'],
     ],
     outro: [['priest', 'Tốt. Võ học không có đường tắt, nhưng có đường đúng.']],
     reward: { exp: 60, items: [['mp_s', 5]] },

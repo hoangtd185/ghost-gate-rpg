@@ -125,7 +125,7 @@ function enterGame(ch, isNew) {
   ui.setMap(world.map);
   ui.addChat('Hệ thống', `Chào mừng ${ch.name} đến với Quỷ Môn Quan!`, 'system');
   if (isNew) {
-    ui.addChat('Hệ thống', 'Đến gặp Trưởng Làng (bên trái) để nhận nhiệm vụ đầu tiên. Nhấn Esc để xem phím.', 'system');
+    ui.addChat('Hệ thống', 'Đến gặp Trưởng Làng (bên trái) để nhận nhiệm vụ đầu tiên. ' + (document.documentElement.classList.contains('touch-ui') ? 'Chạm ☰ rồi Hệ thống để xem cách điều khiển.' : 'Nhấn Esc để xem phím.'), 'system');
     world.timers.push({ t: 1.2, fn: () => { const n = world.npcs.find((x) => x.id === 'elder'); if (n) n.say = { text: 'Lại đây, người trẻ tuổi!', t: 4 }; } });
   }
 }

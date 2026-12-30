@@ -17,7 +17,7 @@ export const TradeUI = {
     const w = this.world;
     if (!w || !w.net || !w.net.connected) { this.toast('Tổ đội cần kết nối máy chủ', 'warn'); return; }
     const r = w.nearestRemote();
-    if (!r) { this.toast('Đứng gần người chơi khác rồi nhấn G để mời vào tổ đội', 'warn'); return; }
+    if (!r) { this.toast('Đứng gần người chơi khác rồi mời lại (phím G, hoặc ☰ Mời tổ đội)', 'warn'); return; }
     w.net.party('invite', { to: r.id });
   },
 
@@ -71,7 +71,7 @@ export const TradeUI = {
     if (!w || !w.net || !w.net.connected) { this.toast('Giao dịch cần kết nối máy chủ', 'warn'); return; }
     if (this.trade) { this.open = 'trade'; this.renderWin(); return; }
     const r = w.nearestRemote();
-    if (!r) { this.toast('Đứng gần người chơi khác rồi nhấn T để giao dịch', 'warn'); return; }
+    if (!r) { this.toast('Đứng gần người chơi khác rồi thử lại (phím T, hoặc ☰ Giao dịch)', 'warn'); return; }
     w.net.trade('ask', { to: r.id });
   },
 

@@ -372,6 +372,7 @@ client/
   src/
     main.js             startup, game loop, wires the UI to the game world
     engine/             keyboard / touch input
+    touch.css           phone and tablet layout (only under html.touch-ui)
     gfx/
       draw.js           drawing toolkit: hi-res canvases, outlines, shading, gradients
       humanoid.js       chibi characters: drawBody, drawHumanoid, sprite sheet (humanoid/ has frames, parts, outfit;
@@ -511,7 +512,17 @@ __game().loadMap('ghost_gate', 200) // teleport to the first boss
 | G | Invite the player standing next to you to your party (online) |
 | Esc | Close window / system menu |
 
-On phones, touch buttons appear automatically the first time you touch the screen.
+**Phones and tablets** get their own layout (`client/src/touch.css`, `ui/hud/touch.js`), at once on a touch device and after the first touch on a laptop with a touch screen:
+
+| Touch | Action |
+|---|---|
+| ◀ ▶ ▲ ▼ pad | Move, portal, sit; slide the thumb to change direction, tap twice and hold to sprint, ▼ + Nhảy drops down |
+| Đánh, Nhảy, Nói | Attack (hold), jump (again in the air = double jump), talk |
+| Round buttons | Three skills around the attack button, HP and MP potions |
+| ☰ | All windows, trade, party invite, pet, full screen (not on iPhones) |
+| 💬 | Chat |
+
+Held sideways the game fills the screen; held upright it sits at the top with the controls below.
 
 ## Game systems
 
