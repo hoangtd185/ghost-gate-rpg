@@ -224,13 +224,13 @@ export const PanelsUI = {
         <li><b>Nhảy</b> giữ để nhảy cao, chạm hai lần để nhảy đôi · <b>Đánh</b> giữ để đánh liên tục</li>
         <li><b>Nói</b> nói chuyện với người đứng gần · <b>☰</b> túi đồ, kỹ năng, giao dịch, tổ đội, pet</li>
       </ul>
-      <table class="keys only-keys"><tr><td><kbd>←</kbd><kbd>→</kbd></td><td>Di chuyển (nhấn đúp rồi giữ = chạy nhanh)</td><td><kbd>Space</kbd> / <kbd>X</kbd></td><td>Nhảy (giữ = cao hơn, nhấn 2 lần = nhảy đôi)</td></tr>
+      <details${document.documentElement.classList.contains('touch-ui') ? '' : ' open'}><summary class="only-touch">Phím điều khiển (khi có bàn phím)</summary><table class="keys"><tr><td><kbd>←</kbd><kbd>→</kbd></td><td>Di chuyển (nhấn đúp rồi giữ = chạy nhanh)</td><td><kbd>Space</kbd> / <kbd>X</kbd></td><td>Nhảy (giữ = cao hơn, nhấn 2 lần = nhảy đôi)</td></tr>
       <tr><td><kbd>↓</kbd>+<kbd>Space</kbd> / <kbd>Ctrl</kbd>+<kbd>↓</kbd></td><td>Nhảy xuống bục</td><td><kbd>↓</kbd></td><td>Ngồi nghỉ (hồi nhanh)</td></tr>
       <tr><td><kbd>Z</kbd> / <kbd>J</kbd></td><td>Đánh thường (giữ)</td><td><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Kỹ năng</td></tr>
       <tr><td><kbd>1</kbd> <kbd>2</kbd></td><td>Bình máu / linh khí</td><td><kbd>↑</kbd> / <kbd>E</kbd></td><td>Qua cổng, nói chuyện</td></tr>
       <tr><td><kbd>I</kbd><kbd>C</kbd><kbd>K</kbd><kbd>L</kbd></td><td>Các cửa sổ</td><td><kbd>Enter</kbd></td><td>Chat (gõ <kbd>!</kbd> đầu câu = kênh thế giới)</td></tr>
       <tr><td><kbd>P</kbd></td><td>Gọi / cất pet Tiểu Quỷ</td><td><kbd>T</kbd></td><td>Giao dịch với người chơi đứng gần</td></tr>
-      <tr><td><kbd>G</kbd></td><td>Mời người đứng gần vào tổ đội</td><td><kbd>B</kbd></td><td>Vạn Bảo Các (áo choàng, điểm danh)</td></tr></table></div>`;
+      <tr><td><kbd>G</kbd></td><td>Mời người đứng gần vào tổ đội</td><td><kbd>B</kbd></td><td>Vạn Bảo Các (áo choàng, điểm danh)</td></tr></table></details></div>`;
   },
 
   winDeath() {

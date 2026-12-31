@@ -77,6 +77,7 @@ export const TouchUI = {
     const follow = (e) => {
       if (e.pointerId !== finger) return;
       const r = pad.getBoundingClientRect();
+      if (!r.width) { turn(null); return; } // a window opened and hid the pad under the thumb
       turn(padDirection(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r.width / 3, dir));
     };
     pad.addEventListener('pointerdown', (e) => {

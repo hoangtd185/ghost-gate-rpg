@@ -13,6 +13,7 @@ html:not(.touch-ui) .only-touch { display: none !important; }
 .touch button { position: absolute; width: var(--t); height: var(--t); padding: 0; border-radius: 50%; background: #120e16a0; border: 1px solid #ffffff48; font-size: calc(var(--t) * .27); font-weight: 700; touch-action: none; }
 .touch button.on { background: #e2b85c70; border-color: var(--gold); }
 .touch-ui kbd { display: none; }
+.touch-ui .keys kbd { display: inline; } /* the keyboard table stays readable on laptops with a touch screen */
 
 /* thumb pad */
 .tpad { position: fixed; left: var(--l); bottom: var(--b); width: calc(var(--t) * 3); height: calc(var(--t) * 2.5); touch-action: none; z-index: 2; }
@@ -64,6 +65,7 @@ html:not(.touch-ui) .only-touch { display: none !important; }
 
 /* windows use the whole screen, with a close button a thumb can hit */
 .touch-ui .win { position: fixed; transform: translate(-50%, -50%); max-width: calc(100vw - 20px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+.touch-ui .w-dialog { transform: translateX(-50%); max-height: calc(100vh - 5.2em - 8px); max-height: calc(100dvh - 5.2em - 8px); } /* on the bottom edge as on the desktop, never past the top */
 .touch-ui .win .x { min-width: 44px; min-height: 40px; font-size: 20px; margin: -4px -8px -4px 0; }
 .touch-ui .win header { padding-block: 4px; }
 .touch-ui .wb { touch-action: pan-y; -webkit-overflow-scrolling: touch; }

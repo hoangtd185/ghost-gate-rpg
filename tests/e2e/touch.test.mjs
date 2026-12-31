@@ -89,6 +89,30 @@ for (const [screen, [width, height]] of Object.entries(SCREENS)) describe(`touch
     await shot(page, `touch-talk-${width}.png`);
   });
 
+  it('a window that opens under the thumb stops the walk; the thumb moving on does nothing', async () => {
+    await E("__game().loadMap('forest', 700)"); await page.waitForTimeout(300);
+    if (await E("!document.querySelector('#win').hidden")) await page.tap('#win .x');
+    const left = { ...(await at('[data-k=left]')), id: 1 };
+    await touch('touchStart', left); assert.ok(await until('__game().player.vx < 0'), 'walks');
+    await page.keyboard.press('i'); assert.ok(await until("!document.querySelector('#win').hidden"));
+    await touch('touchMove', { ...left, x: left.x + 12 });
+    assert.ok(await until('__game().player.vx === 0'), 'stopped'); assert.equal(await E("document.querySelectorAll('.tpad .on').length"), 0);
+    await touch('touchEnd'); await page.tap('#win .x');
+  });
+
+  it('dialogues stand on the bottom edge and fit; other windows are centred; the keyboard table can be opened', async () => {
+    const box = () => E("(() => { const w = document.querySelector('#win'), r = w.getBoundingClientRect(); return { top: r.top, bottom: innerHeight - r.bottom, gap: parseFloat(getComputedStyle(w).bottom) }; })()");
+    await page.tap('#tMenu'); await page.tap('.hud-menu [data-win=sys]'); await page.waitForTimeout(200);
+    let r = await box(); assert.ok(Math.abs(r.top - r.bottom) < 2, `centred: ${JSON.stringify(r)}`);
+    assert.equal(await E("document.querySelector('.keys').checkVisibility({ contentVisibilityAuto: true })"), false, 'closed at first');
+    await page.tap('.w-sys summary');
+    assert.ok(await E("document.querySelector('.keys kbd').checkVisibility({ contentVisibilityAuto: true })"), 'table and key names shown');
+    await page.tap('#win .x');
+    await E("(() => { const w = document.querySelector('#win'); w.className = 'win w-dialog'; w.innerHTML = '<div class=\"wb\"><p>' + 'Lời thoại rất dài. '.repeat(300) + '</p></div>'; w.hidden = false; })()");
+    r = await box(); assert.ok(Math.abs(r.bottom - r.gap) < 1 && r.top >= 0, `dialogue: ${JSON.stringify(r)}`);
+    await E("document.querySelector('#win').hidden = true");
+  });
+
   it('no page errors', () => assert.deepEqual(errors, []));
 });
 
@@ -98,8 +122,8 @@ describe('desktop without a touch screen', { timeout: 60_000 }, () => {
     try {
       const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
       await openGame(page, 'taoist', 'Chuột');
-      const seen = await page.evaluate(() => ({ touch: document.documentElement.classList.contains('touch-ui'), pad: document.querySelector('#tPad').getClientRects().length, extra: [...document.querySelectorAll('.only-touch')].filter((e) => e.getClientRects().length).length, menu: document.querySelectorAll('.hud-menu [data-win]').length, bar: document.querySelector('.hud-bar').getBoundingClientRect().width }));
-      assert.deepEqual({ ...seen, bar: seen.bar > 200 }, { touch: false, pad: 0, extra: 0, menu: 6, bar: true });
+      const seen = await page.evaluate(() => ({ touch: document.documentElement.classList.contains('touch-ui'), pad: document.querySelector('#tPad').getClientRects().length, extra: [...document.querySelectorAll('.only-touch')].filter((e) => e.getClientRects().length).length, menu: document.querySelectorAll('.hud-menu [data-win]').length, keys: (document.querySelector('.hud-menu [data-win=sys]').click(), document.querySelector('.keys kbd').checkVisibility({ contentVisibilityAuto: true })), bar: document.querySelector('.hud-bar').getBoundingClientRect().width }));
+      assert.deepEqual({ ...seen, bar: seen.bar > 200 }, { touch: false, pad: 0, extra: 0, menu: 6, keys: true, bar: true });
       await shot(page, 'touch-desktop.png');
     } finally { await browser.close(); }
   });
