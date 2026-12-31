@@ -130,7 +130,7 @@ kbd { font-family: var(--font-body); font-size: .72em; padding: .05em .4em; bord
 #chatForm input { width: 100%; box-sizing: border-box; font: inherit; font-size: .85em; padding: .3em .5em; background: #0a080ecc; color: var(--paper); border: 1px solid #3a2e22; border-radius: 2px; }
 #chatForm input:focus { border-color: var(--gold); outline: none; }
 .hud-toasts { position: absolute; top: 5.5em; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .3em; pointer-events: none !important; width: 60%; }
-.hud-toasts { z-index: 6; } .win { z-index: 4; } .hud-banner { z-index: 3; } .touch { z-index: 2; }
+.hud-toasts { z-index: 6; } .win { z-index: 4; } .hud-banner { z-index: 3; }
 .toast { background: #120e16e8; border: 1px solid var(--line); padding: .3em .9em; border-radius: 3px; font-size: .9em; transition: opacity .5s, transform .5s; text-align: center; text-shadow: 0 1px 1px #000; }
 .toast.out { opacity: 0; transform: translateY(-.6em); }
 .toast.warn { border-color: #a35a3a; color: #ffc0a0; }
@@ -221,16 +221,6 @@ blockquote { margin: .5em 0 .8em; padding: .7em .9em; background: #0a080e99; bor
 .death { text-align: center; padding: 1em 0; }
 .death h2 { font-family: var(--font-display); color: #ff6a7a; font-size: 2.4em; margin: 0; }
 .death button { margin-top: 1em; font-size: 1.1em; background: linear-gradient(#d8483a, #a3301f); border-color: #e8705a; }
-
-/* ---------- Touch controls ---------- */
-.touch { position: absolute; inset: auto 0 5.4em 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 1em; pointer-events: none !important; }
-.touch > div { pointer-events: auto; display: flex; gap: .4em; align-items: center; }
-.touch button { width: 4.2em; height: 4.2em; border-radius: 50%; background: #120e16a0; border: 1px solid #ffffff40; font-size: 1.1em; touch-action: none; }
-.touch button.on { background: #e2b85c66; }
-.touch .big { width: 5em; height: 5em; font-weight: 700; }
-.touch .atk { background: #a3301fa0; }
-.tcol { display: flex; flex-direction: column; gap: .4em; }
-.tcol button { width: 3.4em; height: 3.4em; }
 
 @media (max-width: 760px) {
   .hud-chat { width: 17em; }
