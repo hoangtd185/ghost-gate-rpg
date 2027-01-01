@@ -27,14 +27,14 @@ export const TouchUI = {
     else window.addEventListener('touchstart', start, { once: true, passive: true });
 
     this.root.querySelectorAll('.tact button').forEach((b) => this.holdButton(b, b.dataset.k));
-    this.bindPad($('#tPad', this.root));
+    const releasePad = this.bindPad($('#tPad', this.root));
 
     const menu = $('.hud-menu', this.root), tMenu = $('#tMenu', this.root), chat = $('#hChat', this.root), inp = $('#chatIn', this.root);
     const showMenu = (on) => { menu.classList.toggle('open', on); tMenu.setAttribute('aria-expanded', on); };
     tMenu.addEventListener('click', () => showMenu(!menu.classList.contains('open')));
     menu.addEventListener('click', () => showMenu(false));
     window.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('.hud-menu, #tMenu')) showMenu(false); });
-    $('#tChat', this.root).addEventListener('click', () => { showMenu(false); chat.classList.add('typing'); inp.focus(); });
+    $('#tChat', this.root).addEventListener('click', () => { showMenu(false); this.openChat(); });
     inp.addEventListener('blur', () => chat.classList.remove('typing'));
 
     const extra = { trade: () => this.askTrade(), party: () => this.askParty(), pet: () => this.togglePet(), full: () => this.fullScreen() };
@@ -42,7 +42,16 @@ export const TouchUI = {
     $('[data-do=full]', menu).hidden = !document.fullscreenEnabled; // iPhones cannot
     // the controls make room while a window is open
     const win = $('#win', this.root);
-    new MutationObserver(() => this.root.classList.toggle('has-win', !win.hidden)).observe(win, { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(() => {
+      this.root.classList.toggle('has-win', !win.hidden);
+      if (!win.hidden) releasePad(); // a thumb still resting on the hidden pad must not keep walking
+    }).observe(win, { attributes: true, attributeFilter: ['hidden'] });
+  },
+
+  // The text box is hidden on touch screens until .typing is set, and a hidden box cannot take the focus
+  openChat() {
+    $('#hChat', this.root).classList.add('typing');
+    $('#chatIn', this.root).focus();
   },
 
   // Presses `action` while a finger (or the mouse) holds the button. The release is caught on the window: the button may
@@ -64,7 +73,7 @@ export const TouchUI = {
     window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
   },
 
-  // The whole pad is one control: the thumb can slide to another direction without lifting
+  // The whole pad is one control: the thumb can slide to another direction without lifting. Returns a function that lets go.
   bindPad(pad) {
     let finger = null, dir = null;
     const turn = (next) => {
@@ -89,6 +98,7 @@ export const TouchUI = {
       this.onPointerEnd(finger, () => { window.removeEventListener('pointermove', follow); finger = null; turn(null); });
     });
     pad.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    return () => turn(null);
   },
 
   async fullScreen() {

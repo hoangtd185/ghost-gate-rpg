@@ -79,6 +79,28 @@ for (const [screen, [width, height]] of Object.entries(SCREENS)) describe(`touch
     assert.ok(await until("document.querySelector('#chatLog').textContent.includes('chào cả nhà') && !document.querySelector('.hud-chat.typing')"));
   });
 
+  it('Enter on a keyboard opens the chat box too', async () => {
+    await page.keyboard.press('Enter');
+    assert.ok(await E("document.activeElement.id === 'chatIn' && document.querySelector('#chatIn').getClientRects().length > 0"));
+    await page.keyboard.press('Escape'); assert.ok(await until("!document.querySelector('.hud-chat.typing')"));
+  });
+
+  it('the menu fits narrow screens held sideways', async () => {
+    for (const [w, h] of [[360, 320], [480, 320], [568, 320]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
+      await page.tap('#tMenu');
+      const bad = await page.evaluate(() => [...document.querySelectorAll('.hud-menu button')].filter((b) => b.getClientRects().length).filter((b) => {
+        const r = b.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || !b.contains(top);
+      }).map((b) => b.textContent));
+      const cols = await E("getComputedStyle(document.querySelector('.hud-menu')).gridTemplateColumns.split(' ').length");
+      if (w === 360) await shot(page, `touch-menu-360-${width}.png`);
+      await page.tap('#tMenu');
+      assert.deepEqual({ size: [w, h], bad, cols }, { size: [w, h], bad: [], cols: 3 });
+    }
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(200);
+  });
+
   it('talking opens the dialogue without pressing anything in it or leaving the button stuck', async () => {
     await E("(() => { const w = __game(); w.loadMap('village'); const n = w.npcs.find((q) => q.id === 'elder'); w.player.x = n.x; })()");
     await page.waitForTimeout(700);
@@ -95,8 +117,9 @@ for (const [screen, [width, height]] of Object.entries(SCREENS)) describe(`touch
     const left = { ...(await at('[data-k=left]')), id: 1 };
     await touch('touchStart', left); assert.ok(await until('__game().player.vx < 0'), 'walks');
     await page.keyboard.press('i'); assert.ok(await until("!document.querySelector('#win').hidden"));
-    await touch('touchMove', { ...left, x: left.x + 12 });
-    assert.ok(await until('__game().player.vx === 0'), 'stopped'); assert.equal(await E("document.querySelectorAll('.tpad .on').length"), 0);
+    assert.ok(await until('__game().player.vx === 0'), 'stopped while the thumb rests');
+    await touch('touchMove', { ...left, x: left.x + 12 }); await page.waitForTimeout(150);
+    assert.equal(await E('__game().player.vx'), 0, 'still stopped'); assert.equal(await E("document.querySelectorAll('.tpad .on').length"), 0);
     await touch('touchEnd'); await page.tap('#win .x');
   });
 

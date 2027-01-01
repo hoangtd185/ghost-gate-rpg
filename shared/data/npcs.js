@@ -133,7 +133,7 @@ export const QUESTS = {
   q_pet: {
     cat: 'tut', name: 'Bạn Đồng Hành Nhỏ', npc: 'elder', lv: 1, requires: 'm1', type: 'collect', target: 'mat_wisp', count: 3,
     text: 'Mang 3 đốm Lửa Ma Trơi về cho Trưởng Làng để dỗ Tiểu Quỷ.',
-    hint: 'Ma Trơi ở Rừng Ma Trơi rơi Lửa Ma Trơi. Có pet rồi thì nhấn P để gọi hoặc cất. Pet tự nhặt đồ trong tầm, kể cả đồ trên bục cao.',
+    hint: 'Ma Trơi ở Rừng Ma Trơi rơi Lửa Ma Trơi. Có pet rồi thì nhấn P (trên điện thoại: ☰ → Gọi / cất pet) để gọi hoặc cất. Pet tự nhặt đồ trong tầm, kể cả đồ trên bục cao.',
     intro: [
       ['elder', 'Mấy hôm nay có một con tiểu quỷ hiền lành lạc vào làng, cứ trốn sau chum nước nhà lão.'],
       ['elder', 'Nó không phá ai, chỉ đói. Mà nó mê Lửa Ma Trơi lắm.'],
@@ -141,7 +141,7 @@ export const QUESTS = {
     ],
     outro: [
       ['sys', 'Tiểu Quỷ ló đầu ra khỏi chum nước, nuốt chửng ba đốm lửa rồi ợ một cái.'],
-      ['elder', 'Đấy, nó chịu theo con rồi! Nhấn P để gọi hoặc cất nó.'],
+      ['elder', 'Đấy, nó chịu theo con rồi! Nhấn P để gọi hoặc cất nó, trên điện thoại thì vào ☰.'],
     ],
     reward: { exp: 60, gold: 50, pet: 'imp', items: [] },
   },

@@ -77,7 +77,7 @@ export class GameUI {
     this.input.onKey = (e) => {
       if (!this.world) return;
       if (this.open === 'dialog' && (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space')) { e.preventDefault(); this.input.clear(); this.act('dnext', {}); return; }
-      if (e.code === 'Enter') { e.preventDefault(); $('#chatIn', this.root).focus(); }
+      if (e.code === 'Enter') { e.preventDefault(); this.openChat(); }
       else if (e.code === 'KeyI') this.toggle('inv');
       else if (e.code === 'KeyC') this.toggle('char');
       else if (e.code === 'KeyK') this.toggle('skill');
