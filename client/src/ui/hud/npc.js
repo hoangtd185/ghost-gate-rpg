@@ -79,7 +79,7 @@ export const NpcUI = {
         ${sp.kind === 'sys' ? '' : '<canvas class="dlg-face" width="192" height="192"></canvas>'}
         <div class="dlg-text">${sp.name ? `<b>${escapeHtml(sp.name)}</b>` : ''}<p>${escapeHtml(text)}</p></div>
       </div>
-      <div class="dlg-foot"><span class="muted small">${d.i + 1}/${d.lines.length} · Enter / E để tiếp</span><div class="acts">${actions}</div></div>
+      <div class="dlg-foot"><span class="muted small">${d.i + 1}/${d.lines.length}<span class="only-keys"> · Enter / E để tiếp</span></span><div class="acts">${actions}</div></div>
     </div>`;
   },
 

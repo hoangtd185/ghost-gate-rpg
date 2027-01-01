@@ -18,8 +18,8 @@ export const SPRINT_MULT = PH.sprintMult;
 
 // Glow behind projectiles: [core color, radius]
 export const PROJ_GLOW = {
-  talisman: ['rgba(255,220,90,0.55)', 14], fire: ['rgba(255,140,40,0.7)', 26], wave: ['rgba(140,200,255,0.6)', 26],
-  dart: ['rgba(220,240,255,0.35)', 9], ember: ['rgba(255,110,40,0.6)', 14], ghostfire: ['rgba(200,80,255,0.6)', 16], thunderorb: ['rgba(140,200,255,0.8)', 18], bloodtalisman: ['rgba(255,40,70,0.6)', 18], fireball: ['rgba(255,140,40,0.7)', 22], waterbolt: ['rgba(110,170,255,0.6)', 14],
+  talisman: ['rgba(255,220,90,0.55)', 14], fire: ['rgba(255,120,30,0.45)', 34], wave: ['rgba(120,180,255,0.4)', 26],
+  dart: ['rgba(220,240,255,0.35)', 9], ember: ['rgba(255,110,40,0.6)', 14], ghostfire: ['rgba(200,80,255,0.6)', 16], thunderorb: ['rgba(110,170,255,0.5)', 18], bloodtalisman: ['rgba(255,40,70,0.6)', 18], fireball: ['rgba(255,140,40,0.7)', 22], waterbolt: ['rgba(110,170,255,0.6)', 14],
 };
 // Trails: [palette, max particle size, chance per frame]
 export const PROJ_TRAIL = {
@@ -27,7 +27,7 @@ export const PROJ_TRAIL = {
   wave: [['#bfe6ff', '#ffffff', '#7ab8ff'], 2.6, 0.9], dart: [['#e8f0ff'], 1.4, 0.35],
   ember: [['#ff8a3a', '#ffd06a'], 2, 0.5], ghostfire: [['#d08aff', '#ff9aff', '#8a4aff'], 2.4, 0.7],
   bloodtalisman: [['#ff4a5a', '#ffb0b8', '#a8142a'], 2.4, 0.8],
-  fireball: [['#ffb04a', '#ff6a2a', '#fff0a0'], 3.4, 1], thunderorb: [['#bfe0ff', '#ffffff', '#7ab8ff'], 2.2, 1], waterbolt: [['#bfe0ff', '#ffffff'], 2, 0.6],
+  fireball: [['#ffb04a', '#ff6a2a', '#fff0a0'], 3.4, 1], thunderorb: [['#bfe0ff', '#7ab8ff', '#5a8cf0'], 1.8, 0.4], waterbolt: [['#bfe0ff', '#ffffff'], 2, 0.6],
 };
 // Main color of each skill (magic circle, particles)
 export const SKILL_FX = {

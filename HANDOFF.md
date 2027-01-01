@@ -233,18 +233,20 @@ tests/e2e/           node --test + playwright-core acceptance scenarios (helpers
 | Id | Name |
 |---|---|
 | out_wisp_hood | Ma Trơi Tinh Nghịch |
-| out_fox | Hồ Ly Y |
+| out_fox | Cửu Vĩ Hồ Y (nine tails: look `tails`, drawn by `drawNineTails`, tuned in `GAME.tailFan`. Each tail is an S-curve with a travelling wave; in the game the fan is drawn live behind the sprite by `Humanoid.drawTails`, like the capes, and swept back while running; the sprite sheet has a still version for portraits and previews. Pixel art characters bend the stored tail picture instead: `gfx/humanoid/pixeltails.js`) |
 | out_black_dragon | Hắc Long Bào |
 | out_jade_lotus | Thanh Liên Tiên Y |
 | out_rainbow_fairy | Nghê Thường Tiên Y |
 | out_peach_fairy | Đào Hoa Tiên Y |
-| out_white_fox | Bạch Hồ Cừu |
+| out_white_fox | Bạch Hồ Cừu (nine white tails, drawn like those of `out_fox`) |
 | out_phoenix | Phượng Vũ Y |
 | out_blood_moon | Huyết Nguyệt Chiến Giáp |
 
   - Outfits drop at about 1.5–4% from bosses and elites.
   - Three can be crafted at the embroiderer: `r_peach_fairy`, `r_rainbow_fairy`, `r_fox`. The fairy robes need `mat_dew`, `mat_peach` and `mat_icesilk`.
   - An outfit's `look` draws extra parts in `gfx/humanoid/outfit.js`. The `aura` and the `wisps` (`gfx/wisp.js`) are animated in `game/world/render.js`.
+- **Phone controls**: `ui/hud/touch.js` sets `html.touch-ui` and `client/src/touch.css` restyles the same HUD (skill bar, menu, chat, windows) for thumbs; the desktop HUD has no touch rules. Controls are `position: fixed`, so they use the bars beside the 16:9 stage. Buttons that are held use `holdButton` (the release is caught on the window, because talking hides the button under the finger). Text only for one kind of device: classes `only-keys` / `only-touch`. Check: `tests/e2e/touch.test.mjs`.
+- **Skill effects** are pixel art at the characters' pixel size (2.2 art pixels per world unit), drawn in code: `gfx/skillfx.js` (one `draw...` per effect kind, called from `drawFx`, the dash shadows and the poison zone in `game/world/render.js`) and `gfx/skillshots.js` (animated frames for the `wave`, `fire` and `thunderorb` projectiles; other kinds stay in `projSprite`). Pictures are cached per frame and colour. They never decide reach, timing or damage. Check: `tests/e2e/skillfx.test.mjs`.
 - **Capes (6th equip slot `cape`, worn together with an outfit)**: `cape_traveler` (lv 1), `cape_moon` (lv 12), both crafted at the embroiderer (`r_cape_traveler`, `r_cape_moon`).
   - `ITEMS[id].cape` describes the look (colors, length, width, hem, motif, particles; see the top of `gfx/cape.js`).
   - Drawn live, not in the sprite sheet: `CapeCloth` (`gfx/cape.js`) is a chain of points pinned at the back of the neck (`capeAnchor(frame)` in `humanoid.js`), stepped at a fixed 1/120 s (Verlet) with gravity, air drag (so it flies out while running), a backward pull (so it drapes over the back standing still), a travelling wave while moving, and constraints (fixed segment length, never in front of the body, never rising over the shoulders). Pixel art characters draw the same chain as pixel art (`gfx/capepixels.js`: flat shades, folds, trim, motif, cut hem, never below the ground). Tuning: `GAME.cape`.

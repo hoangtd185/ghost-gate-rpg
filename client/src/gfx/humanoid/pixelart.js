@@ -80,6 +80,14 @@ function tintedGear(name, hex) {
   return { ...G, colors: G.colors.map((c, i) => (G.main[i] ? next[i] : c)) };
 }
 
+// The fan of nine tails in the colours of look.tails: c for the fur, tip for the ends
+export function tailGear(t) {
+  const G = tintedGear('tails', t.c);
+  if (!t.tip) return G;
+  const tip = hexRgb(t.tip), top = Math.max(...G.colors.filter((_, i) => i && !G.main[i]).map(lumOf));
+  return { ...G, colors: G.colors.map((c, i) => (!i || G.main[i] ? c : tip.map((v) => Math.round(v * (0.3 + (0.7 * lumOf(c)) / top))))) };
+}
+
 const HAT_GEAR = { band: 'band', conical: 'conical', helm: 'helm', daoist: 'daoist' };
 const OVER_GEAR = new Set(['wood', 'metal', 'tassel', 'hand']); // held in front of everything
 const HEAD_PARTS = new Set(['skin', 'face', 'hair']);
@@ -114,7 +122,8 @@ export function pixelArtSheet(look) {
   // ---- accessories ----
   const under = [], body = [], top = [];
   if (look.sash) under.push(tintedGear('silk', look.sash));
-  if (look.tail) under.push(tintedGear(look.tails > 1 ? 'tails' : 'tail', look.tail));
+  if (look.tail) under.push(tintedGear('tail', look.tail));
+  if (look.tails) under.push(tailGear(look.tails)); // still picture for portraits; in the game: pixeltails.js
   if (look.fur) body.push(tintedGear('fur', look.fur));
   if (look.shoulder) body.push(tintedGear('shl', look.shoulder), tintedGear('shr', look.shoulder));
   const cover = look.hood ? tintedGear(look.hood.ghost ? 'ghost' : 'foxhood', look.hood.c) : !look.crown && HAT_GEAR[look.hat] ? tintedGear(HAT_GEAR[look.hat], look.hat === 'conical' ? null : look.hatColor) : null;
@@ -190,5 +199,6 @@ export function pixelArtSheet(look) {
   ctx.putImageData(img, 0, 0);
   // ox / oy: where the sheet lies relative to a normal character frame (68 wide, feet at y = 60)
   return { img: cv, fw: w / A.s, fh: h / A.s, s: A.s, frames: A.frames, pixel: true, ox: 34.5 - A.ax / A.s, oy: 60 - A.ay / A.s, slotW: 68,
-    neck: A.anchors.map((a) => [34.5 + (a[6] - A.ax) / A.s, 60 + (a[7] - 2 - A.ay) / A.s]) };
+    neck: A.anchors.map((a) => [34.5 + (a[6] - A.ax) / A.s, 60 + (a[7] - 2 - A.ay) / A.s]),
+    tail: A.anchors.map((a) => [34.5 + (a[8] - A.ax) / A.s, 60 + (a[9] - A.ay) / A.s]) };
 }

@@ -3,6 +3,7 @@ import { makeHi, SS, shade, rgba, paint, ellipse, rrect, poly, radial, linear, O
 
 // ================= PROJECTILES =================
 const projCache = {};
+// (the sword wave, fire dragon and thunder orb are pixel art: gfx/skillshots.js)
 // Returns { img, w, h } where w, h are the logical size
 export function projSprite(kind) {
   if (projCache[kind]) return projCache[kind];
@@ -20,25 +21,6 @@ export function projSprite(kind) {
       const st = poly([[0, -6], [1.2, -1.2], [6, 0], [1.2, 1.2], [0, 6], [-1.2, 1.2], [-6, 0], [-1.2, -1.2]]);
       paint(ctx, st, radial(ctx, -1, -1, 0.5, 6, [[0, '#ffffff'], [1, '#9aa4b4']]), OUTLINE, 0.7);
       paint(ctx, ellipse(0, 0, 1.3, 1.3), '#2a2a36', null);
-    };
-  } else if (kind === 'wave') {
-    w = 30; h = 42; draw = (ctx) => {
-      const p = new Path2D(); p.moveTo(6, 1); p.bezierCurveTo(32, 10, 32, 32, 6, 41); p.bezierCurveTo(20, 30, 20, 12, 6, 1); p.closePath();
-      ctx.fillStyle = linear(ctx, 4, 0, 28, 0, [[0, 'rgba(120,190,255,0)'], [0.6, 'rgba(170,220,255,0.85)'], [1, '#ffffff']]);
-      ctx.fill(p);
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1; ctx.stroke(p);
-    };
-  } else if (kind === 'fire') {
-    w = 40; h = 24; draw = (ctx) => {
-      // small fire dragon: flame body + head with eyes
-      ctx.fillStyle = radial(ctx, 26, 12, 1, 18, [[0, 'rgba(255,240,180,0.95)'], [0.4, 'rgba(255,150,40,0.9)'], [1, 'rgba(220,40,20,0)']]);
-      ctx.fillRect(0, 0, 40, 24);
-      const head = new Path2D();
-      head.moveTo(20, 6); head.quadraticCurveTo(32, 3, 38, 11); head.quadraticCurveTo(34, 13, 38, 15); head.quadraticCurveTo(30, 21, 20, 18); head.quadraticCurveTo(23, 12, 20, 6); head.closePath();
-      paint(ctx, head, linear(ctx, 20, 0, 38, 0, [[0, '#ff7a20'], [1, '#ffe080']]), '#a8300a', 0.8);
-      paint(ctx, poly([[24, 6], [22, 1], [27, 5]]), '#ffb040', '#a8300a', 0.6);
-      paint(ctx, ellipse(30, 9.5, 1.2, 1.4), '#3a0a0a', null);
-      paint(ctx, ellipse(29.7, 9, 0.45, 0.45), '#ffffff', null);
     };
   } else if (kind === 'ghostfire') {
     w = 20; h = 20; draw = (ctx) => {
@@ -58,22 +40,6 @@ export function projSprite(kind) {
     w = 24; h = 24; draw = (ctx) => {
       ctx.fillStyle = radial(ctx, 12, 12, 0.5, 12, [[0, '#ffffff'], [0.25, '#fff0a0'], [0.55, 'rgba(255,140,40,0.95)'], [1, 'rgba(220,40,20,0)']]);
       ctx.fillRect(0, 0, 24, 24);
-    };
-  } else if (kind === 'thunderorb') {
-    w = 18; h = 18; draw = (ctx) => {
-      // glowing ball of lightning with small arcs crackling around it
-      ctx.fillStyle = radial(ctx, 9, 9, 0.5, 9, [[0, '#ffffff'], [0.3, '#e4f4ff'], [0.55, 'rgba(130,190,255,0.9)'], [1, 'rgba(60,110,255,0)']]);
-      ctx.fillRect(0, 0, 18, 18);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
-      for (let k = 0; k < 3; k++) {
-        const a = k * 2.1;
-        ctx.beginPath();
-        ctx.moveTo(9 + Math.cos(a) * 3, 9 + Math.sin(a) * 3);
-        ctx.lineTo(9 + Math.cos(a + 0.4) * 5.5, 9 + Math.sin(a + 0.4) * 5.5);
-        ctx.lineTo(9 + Math.cos(a + 0.1) * 6.5, 9 + Math.sin(a + 0.1) * 6.5);
-        ctx.lineTo(9 + Math.cos(a + 0.5) * 8.5, 9 + Math.sin(a + 0.5) * 8.5);
-        ctx.stroke();
-      }
     };
   } else if (kind === 'waterbolt') {
     w = 14; h = 14; draw = (ctx) => {

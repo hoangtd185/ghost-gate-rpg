@@ -8,25 +8,25 @@ export const TUTORIAL_QUESTS = {
   tut_move: tut({
     name: 'Khinh Công Nhập Môn', npc: 'elder', lv: 1, target: 'djump', count: 3,
     text: 'Nhảy đôi 3 lần cho Trưởng Làng xem.',
-    hint: 'Nhấn Space (hoặc X) để nhảy, đang trên không nhấn thêm lần nữa để nhảy đôi. Giữ Space để nhảy cao hơn. ↓ + Space (hoặc Ctrl + ↓) để nhảy xuống khỏi bục. Nhấn đúp ← hoặc → rồi giữ để chạy nhanh.',
+    hint: 'Nhấn Space (hoặc X) để nhảy, đang trên không nhấn thêm lần nữa để nhảy đôi. Giữ Space để nhảy cao hơn. ↓ + Space (hoặc Ctrl + ↓) để nhảy xuống khỏi bục. Nhấn đúp ← hoặc → rồi giữ để chạy nhanh. Trên điện thoại: nút Nhảy (chạm hai lần để nhảy đôi, giữ để nhảy cao), ▼ + Nhảy để xuống bục, chạm hai lần ◀ hoặc ▶ rồi giữ để chạy nhanh.',
     intro: [
       ['elder', 'Khoan đi đã. Con nằm ba ngày, chân tay chắc cứng đờ cả rồi.'],
-      ['elder', 'Thử nhảy xem nào: nhấn Space để nhảy, giữ lâu thì nhảy cao hơn. Đang trên không nhấn thêm lần nữa là nhảy đôi.'],
+      ['elder', 'Thử nhảy xem nào: nhấn Space để nhảy, giữ lâu thì nhảy cao hơn. Đang trên không nhấn thêm lần nữa là nhảy đôi. Trên điện thoại thì dùng nút Nhảy.'],
       ['elder', 'Nhảy đôi ba lần cho lão xem.'],
     ],
     outro: [
       ['elder', 'Nhanh nhẹn đấy! Đồ rơi trên bục cao thì cứ thế mà nhảy lên nhặt.'],
-      ['elder', 'Muốn xuống khỏi bục thì giữ ↓ rồi nhấn nhảy.'],
+      ['elder', 'Muốn xuống khỏi bục thì giữ ↓ (hoặc ▼ trên điện thoại) rồi nhấn nhảy.'],
     ],
     reward: { exp: 30, gold: 20, items: [['hp_s', 3]] },
   }),
   tut_potion: tut({
     name: 'Bình Máu Của Bà Tư', npc: 'healer', lv: 1, requires: 'm1', target: 'potion', count: 2, give: [['hp_s', 3]],
     text: 'Uống thử 2 bình thuốc.',
-    hint: 'Nhấn 1 để uống bình máu, 2 để uống bình linh khí. Giữ ↓ khi đứng yên để ngồi nghỉ, hồi máu nhanh gấp 3.',
+    hint: 'Nhấn 1 để uống bình máu, 2 để uống bình linh khí. Giữ ↓ khi đứng yên để ngồi nghỉ, hồi máu nhanh gấp 3. Trên điện thoại: chạm vào bình đỏ hoặc bình xanh cạnh nút Nhảy, giữ ▼ để ngồi.',
     intro: [
-      ['healer', 'Bà cho con thêm ba bình máu. Đánh nhau mà thấy máu đỏ vơi đi thì nhấn phím 1 mà uống, phím 2 là bình linh khí.'],
-      ['healer', 'Hết thuốc thì ngồi xuống (giữ ↓) nghỉ một lát, máu sẽ hồi nhanh gấp ba. Ở trong làng còn nhanh hơn nữa.'],
+      ['healer', 'Bà cho con thêm ba bình máu. Đánh nhau mà thấy máu đỏ vơi đi thì nhấn phím 1 mà uống, phím 2 là bình linh khí. Trên điện thoại thì chạm thẳng vào bình.'],
+      ['healer', 'Hết thuốc thì ngồi xuống (giữ ↓, hoặc ▼ trên điện thoại) nghỉ một lát, máu sẽ hồi nhanh gấp ba. Ở trong làng còn nhanh hơn nữa.'],
       ['healer', 'Uống thử hai bình cho quen tay đi.'],
     ],
     outro: [['healer', 'Đấy, dễ không? Thuốc bà bán ở mục Mua bán, rẻ lắm.']],
@@ -49,10 +49,10 @@ export const TUTORIAL_QUESTS = {
   tut_stat: tut({
     name: 'Rèn Luyện Thân Thể', npc: 'elder', lv: 2, requires: 'tut_move', target: 'stat', count: 3,
     text: 'Cộng 3 điểm tiềm năng trong bảng Nhân vật.',
-    hint: 'Nhấn C để mở bảng Nhân vật, bấm dấu + cạnh chỉ số. {cls} nên ưu tiên {main}, thêm ít Thể để chịu đòn.',
+    hint: 'Nhấn C (trên điện thoại: ☰ → Nhân vật) để mở bảng Nhân vật, bấm dấu + cạnh chỉ số. {cls} nên ưu tiên {main}, thêm ít Thể để chịu đòn.',
     intro: [
       ['elder', `Lên cấp rồi đấy! Mỗi cấp con được ${GAME.player.statPointsPerLevel} điểm tiềm năng.`],
-      ['elder', 'Mở bảng Nhân vật (phím C) mà cộng. {cls} như con thì cần {main} nhất. Thể thì ai cũng cần, để chịu đòn.'],
+      ['elder', 'Mở bảng Nhân vật (phím C, hoặc nút ☰) mà cộng. {cls} như con thì cần {main} nhất. Thể thì ai cũng cần, để chịu đòn.'],
       ['elder', 'Cộng thử ba điểm cho lão xem.'],
     ],
     outro: [['elder', 'Người khỏe ra hẳn! Nhớ cộng hết điểm mỗi lần lên cấp.']],
@@ -61,11 +61,11 @@ export const TUTORIAL_QUESTS = {
   tut_skill: tut({
     name: 'Võ Học Nhập Môn', npc: 'priest', lv: 2, target: 'skillup',
     text: 'Nâng một kỹ năng trong bảng Kỹ năng.',
-    hint: 'Nhấn K, bấm dấu + cạnh kỹ năng. Đánh thường bằng Z/J (giữ để đánh liên tục), kỹ năng bằng A, S, D.',
+    hint: 'Nhấn K (trên điện thoại: ☰ → Kỹ năng), bấm dấu + cạnh kỹ năng. Đánh thường bằng Z/J (giữ để đánh liên tục), kỹ năng bằng A, S, D. Trên điện thoại: giữ nút Đánh, các nút tròn quanh nó là kỹ năng.',
     intro: [
       ['priest', 'Ngươi có căn cơ. Mỗi lần lên cấp, ngươi ngộ ra thêm một điểm kỹ năng.'],
-      ['priest', 'Mở bảng Kỹ năng (phím K) mà nâng. Chiêu càng cao cấp càng mạnh. Chiêu mới sẽ tự mở khi đủ cấp.'],
-      ['priest', 'Kỹ năng dùng bằng phím A, S, D. Đánh thường là Z hoặc J.'],
+      ['priest', 'Mở bảng Kỹ năng (phím K, hoặc nút ☰) mà nâng. Chiêu càng cao cấp càng mạnh. Chiêu mới sẽ tự mở khi đủ cấp.'],
+      ['priest', 'Kỹ năng dùng bằng phím A, S, D. Đánh thường là Z hoặc J. Trên điện thoại, các nút chiêu nằm quanh nút Đánh.'],
     ],
     outro: [['priest', 'Tốt. Võ học không có đường tắt, nhưng có đường đúng.']],
     reward: { exp: 60, items: [['mp_s', 5]] },
@@ -131,7 +131,7 @@ export const TUTORIAL_QUESTS = {
   tut_craft: tut({
     name: 'Kim Chỉ Đầu Tiên', npc: 'embroiderer', lv: 4, requires: 'm2', target: 'craft', give: [['mat_tail', 4], ['mat_wisp', 4]],
     text: 'Chế tạo một món bất kỳ ở Tú Nương.',
-    hint: 'Nói chuyện với Tú Nương → Chế tạo → chọn công thức đủ nguyên liệu → Chế tạo. Nguyên liệu rơi từ quái, rê chuột vào nguyên liệu để xem nguồn.',
+    hint: 'Nói chuyện với Tú Nương → Chế tạo → chọn công thức đủ nguyên liệu → Chế tạo. Nguyên liệu rơi từ quái, nguồn ghi ngay dưới tên nguyên liệu.',
     intro: [
       ['embroiderer', 'Ơ, người mới à? Tôi là Tú Nương, thêu thùa may vá, chế bình thuốc cũng được.'],
       ['embroiderer', 'Đồ quái rơi ra đừng vội bán. Đuôi hồ ly, lửa ma trơi, rơm ma… mang tới đây tôi chế thành đồ tốt.'],
@@ -144,7 +144,7 @@ export const TUTORIAL_QUESTS = {
   tut_orb: tut({
     name: 'Ngũ Hành Tương Khắc', npc: 'priest', lv: 9, target: 'orb', give: [['orb_thunder', 1]],
     text: 'Khảm một viên Châu nguyên tố vào vũ khí.',
-    hint: 'Mở túi đồ (I) khi đang cầm vũ khí, chọn Lôi Châu → Dùng. Hệ vũ khí và kháng xem ở bảng Nhân vật (C).',
+    hint: 'Mở túi đồ (I, hoặc ☰ → Túi đồ trên điện thoại) khi đang cầm vũ khí, chọn Lôi Châu → Dùng. Hệ vũ khí và kháng xem ở bảng Nhân vật (C, hoặc ☰ → Nhân vật).',
     intro: [
       ['priest', 'Yêu quái mỗi loài một hệ. Rơm sợ lửa, lửa sợ băng, nước sợ sét, xác chết cũng sợ sét.'],
       ['priest', 'Khảm Châu nguyên tố vào vũ khí thì đòn đánh mang hệ đó. Đánh trúng chỗ yếu, sát thương tăng mạnh. Đánh vào chỗ kháng thì yếu hẳn.'],
