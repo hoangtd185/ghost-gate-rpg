@@ -16,6 +16,7 @@ import { ForgeUI } from './hud/forge.js';
 import { TradeUI } from './hud/trade.js';
 import { ActionsUI } from './hud/actions.js';
 import { EventUI } from './hud/event.js';
+import { TouchUI, TOUCH_HTML } from './hud/touch.js';
 
 export class GameUI {
   constructor(root, input, callbacks) {
@@ -42,23 +43,20 @@ export class GameUI {
         <button data-win="skill" title="Kỹ năng (K)">Kỹ năng<kbd>K</kbd></button>
         <button data-win="quest" title="Nhiệm vụ (L)">Nhiệm vụ<kbd>L</kbd></button>
         <button data-win="premium" class="mprem" title="Vạn Bảo Các (B)">Vạn Bảo<kbd>B</kbd></button>
-        <button data-win="sys" title="Hệ thống (Esc)">☰<kbd>Esc</kbd></button>
+        <button data-win="sys" title="Hệ thống (Esc)"><span class="only-keys">☰</span><span class="only-touch">Hệ thống</span><kbd>Esc</kbd></button>
+        <button class="only-touch" data-do="trade">Giao dịch</button><button class="only-touch" data-do="party">Mời tổ đội</button><button class="only-touch" data-do="pet">Gọi / cất pet</button><button class="only-touch" data-do="full">Toàn màn hình</button>
       </div>
       <div class="hud-track" id="hTrack"></div>
       <div class="hud-exp"><i id="hExp"></i><b id="hExpT"></b></div>
       <div class="hud-toasts" id="hToasts"></div>
       <div class="hud-banner" id="hBanner"></div>
       <div class="hud-save" id="hSave"></div>
-      <div class="win" id="win" hidden></div>
-      <div class="touch" id="touch" hidden>
-        <div class="tpad"><button data-k="left" aria-label="Trái">◀</button><div class="tcol"><button data-k="up" aria-label="Lên">▲</button><button data-k="down" aria-label="Xuống">▼</button></div><button data-k="right" aria-label="Phải">▶</button></div>
-        <div class="tact"><button data-k="jump" class="big">Nhảy</button><button data-k="attack" class="big atk">Đánh</button><button data-k="interact">Nói</button></div>
-      </div>`;
+      <div class="win" id="win" hidden></div>${TOUCH_HTML}`;
     this.bindStatic();
   }
 
   bindStatic() {
-    this.root.querySelectorAll('.hud-menu button').forEach((b) => b.addEventListener('click', () => this.toggle(b.dataset.win)));
+    this.root.querySelectorAll('.hud-menu [data-win]').forEach((b) => b.addEventListener('click', () => this.toggle(b.dataset.win)));
     const form = $('#chatForm', this.root), inp = $('#chatIn', this.root);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -75,19 +73,11 @@ export class GameUI {
       this.world.bots.onPlayerChat(text);
     });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') inp.blur(); });
-    // Touch buttons
-    // Touch buttons only appear once the player actually touches the screen
-    window.addEventListener('touchstart', () => { $('#touch', this.root).hidden = false; }, { once: true, passive: true });
-    this.root.querySelectorAll('#touch button').forEach((b) => {
-      const k = b.dataset.k;
-      const on = (e) => { e.preventDefault(); this.input.setVirtual(k, true); b.classList.add('on'); };
-      const off = (e) => { e.preventDefault(); this.input.setVirtual(k, false); b.classList.remove('on'); };
-      b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
-    });
+    this.setupTouch();
     this.input.onKey = (e) => {
       if (!this.world) return;
       if (this.open === 'dialog' && (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space')) { e.preventDefault(); this.input.clear(); this.act('dnext', {}); return; }
-      if (e.code === 'Enter') { e.preventDefault(); $('#chatIn', this.root).focus(); }
+      if (e.code === 'Enter') { e.preventDefault(); this.openChat(); }
       else if (e.code === 'KeyI') this.toggle('inv');
       else if (e.code === 'KeyC') this.toggle('char');
       else if (e.code === 'KeyK') this.toggle('skill');
@@ -133,10 +123,7 @@ export class GameUI {
     bar.innerHTML = slots + '<span class="sep"></span>' + pots;
     const actions = ['attack', 'skill1', 'skill2', 'skill3'];
     bar.querySelectorAll('.skill').forEach((b) => {
-      const k = actions[+b.dataset.i];
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.setVirtual(k, true); });
-      const up = () => this.input.setVirtual(k, false);
-      b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up);
+      this.holdButton(b, actions[+b.dataset.i]);
     });
     bar.querySelectorAll('.pot').forEach((b) => b.addEventListener('click', () => this.world.usePotion(b.dataset.pot)));
   }
@@ -324,4 +311,4 @@ export class GameUI {
 
 // Vạn Bảo Các (premium shop) window and actions
 Object.assign(GameUI.prototype, PremiumUI);
-Object.assign(GameUI.prototype, PanelsUI, NpcUI, ForgeUI, TradeUI, ActionsUI, EventUI);
+Object.assign(GameUI.prototype, PanelsUI, NpcUI, ForgeUI, TradeUI, ActionsUI, EventUI, TouchUI);

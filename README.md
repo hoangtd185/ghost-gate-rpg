@@ -372,10 +372,12 @@ client/
   src/
     main.js             startup, game loop, wires the UI to the game world
     engine/             keyboard / touch input
+    touch.css           phone and tablet layout (only under html.touch-ui)
     gfx/
       draw.js           drawing toolkit: hi-res canvases, outlines, shading, gradients
       humanoid.js       chibi characters: drawBody, drawHumanoid, sprite sheet (humanoid/ has frames, parts, outfit;
-                        pixelart.js + art/ = characters made from stored pixel art: all player classes)
+                        pixelart.js + art/ = characters made from stored pixel art: all player classes;
+                        pixeltails.js = their nine fox tails, swaying)
       cape.js           flowing capes: cloth simulation + drawing, behind the character
       capepixels.js     the same capes drawn as pixel art, for the pixel art characters
       wisp.js           will-o'-wisps circling some outfits
@@ -510,7 +512,17 @@ __game().loadMap('ghost_gate', 200) // teleport to the first boss
 | G | Invite the player standing next to you to your party (online) |
 | Esc | Close window / system menu |
 
-On phones, touch buttons appear automatically the first time you touch the screen.
+**Phones and tablets** get their own layout (`client/src/touch.css`, `ui/hud/touch.js`), at once on a touch device and after the first touch on a laptop with a touch screen:
+
+| Touch | Action |
+|---|---|
+| ◀ ▶ ▲ ▼ pad | Move, portal, sit; slide the thumb to change direction, tap twice and hold to sprint, ▼ + Nhảy drops down |
+| Đánh, Nhảy, Nói | Attack (hold), jump (again in the air = double jump), talk |
+| Round buttons | Three skills around the attack button, HP and MP potions |
+| ☰ | All windows, trade, party invite, pet, full screen (not on iPhones) |
+| 💬 | Chat |
+
+Held sideways the game fills the screen; held upright it sits at the top with the controls below.
 
 ## Game systems
 
@@ -573,12 +585,12 @@ The server ranks every player's damage to the event's monsters; a panel shows th
 | Outfit | Level | Source |
 |---|---|---|
 | Ma Trơi Tinh Nghịch | 1 | Wisps (extremely rare), Cửu Vĩ Hồ Vương, elites |
-| Hồ Ly Y | 10 | Cửu Vĩ Hồ Vương 7%, crafting |
+| Cửu Vĩ Hồ Y (nine flowing fox tails fanned out behind the back) | 10 | Cửu Vĩ Hồ Vương 7%, crafting |
 | Hắc Long Bào | 14 | Hắc Quỷ Vương 3%, Cương Thi Vương 6% |
 | Nghê Thường Tiên Y (white fairy) | 15 | Crafting · 1.5–2% from Tuyết Sơn Ma Vương, Băng Dực Vương, Bạch Diện Quỷ Chủ |
 | Đào Hoa Tiên Y (pink fairy) | 15 | Crafting · 1.5–2% from Cửu Vĩ Hồ Vương, Cương Thi Vương |
 | Thanh Liên Tiên Y | 18 | Băng Dực Vương 8%, Bạch Diện Quỷ Chủ 4%, elites 0.4% |
-| Bạch Hồ Cừu | 20 | Tuyết Sơn Ma Vương 7% |
+| Bạch Hồ Cừu (nine white fox tails) | 20 | Tuyết Sơn Ma Vương 7% |
 | Phượng Vũ Y | 24 | Hỏa Kỳ Lân 4%, Nham Ma Hỏa Thú 6% |
 | Huyết Nguyệt Chiến Giáp | 28 | Huyền Cơ 4%, Huyết Thi Tướng 6%, Bạch Diện Quỷ Chủ 7% |
 
@@ -605,7 +617,7 @@ A cape is a small cloth simulation (`gfx/cape.js`, tuned in `GAME.cape`): it han
 |---|---|
 | Đào Hoa Tiên Y | 40 Cánh Đào Ma, 20 Đuôi Hồ Ly, 20 Lửa Ma Trơi, 1 Tiên Lộ, 15,000 gold |
 | Nghê Thường Tiên Y | 40 Tơ Băng Tằm, 20 Lông Tuyết Hồ, 15 Băng Tinh, 2 Tiên Lộ, 30,000 gold |
-| Hồ Ly Y | 60 Đuôi Hồ Ly, 15 Cánh Đào Ma, 1 Tiên Lộ, 10,000 gold |
+| Cửu Vĩ Hồ Y | 60 Đuôi Hồ Ly, 15 Cánh Đào Ma, 1 Tiên Lộ, 10,000 gold |
 | Large HP ×5 / Large MP ×5 / Enhancement Stone / Protection Charm / random grade-1 gem | common monster materials |
 
 Materials: **Cánh Đào Ma** (ghost peach petal: fox spirits 6%, scarecrows 5%, wisps 3%), **Tơ Băng Tằm** (ice silk: ice bats 8%, snow foxes 5%, yetis 4%), **Tiên Lộ** (fairy dew: guaranteed from field and chapter bosses, 50% from story bosses, 8% from elites). A new recipe is one more line in `RECIPES`.

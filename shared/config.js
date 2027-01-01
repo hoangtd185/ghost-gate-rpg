@@ -115,6 +115,27 @@ export const GAME = {
     pixelStep: 12, // colours are rounded to multiples of this (fewer shades, like a limited palette)
   },
 
+  // ----- Nine fox tails (outfit look `tails`, gfx/humanoid/outfit.js): a fan behind the back -----
+  tailFan: {
+    count: 9,
+    from: 1.2, to: 3.42, // the fan's first and last tail (radians: 0 = forward, PI / 2 = straight up, PI = straight back)
+    len: 29, // length of the middle tail (px in the sprite)
+    edge: 0.76, // the outer tails are this share of it
+    wid: 5.4, // half width of a tail at its widest
+    curl: 1.1, // how much the outer tails bend along their length (radians at the tip; the middle one stays straight)
+    wave: 0.5, // size of the S-wave along a tail (radians at the tip)
+    waves: 3.4, // how much of a wave fits along one tail (radians of phase from base to tip)
+    waveSpeed: 2.4, // how fast the wave travels (radians per second): the tails flow
+    sway: 0.05, // radians per unit of walk swing
+    trailSpeed: 190, // speed (px/s) at which the fan is fully swept back
+    trail: 0.45, // running sweeps the fan this far toward straight back (0 = not at all, 1 = fully)
+    // on pixel art characters the stored tails (gfx/humanoid/pixeltails.js) are bent frame by frame instead of drawn from curves:
+    pixelWave: 0.13, // how far a tail tip swings (radians)
+    pixelFrames: 24, // drawings in one sway, lasting 2 PI / waveSpeed seconds
+    pixelTrail: 0.28, // like `trail`, but gentler: closing the stored picture also makes its tails thinner
+    pixelTrailSteps: 5, // drawings between the open fan and the swept back one
+  },
+
   // ----- Capes: cloth simulation (gfx/cape.js) -----
   cape: {
     segments: 7, // points along the cape, the first one pinned to the shoulders
