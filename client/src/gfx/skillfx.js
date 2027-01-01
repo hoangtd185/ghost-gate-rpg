@@ -171,7 +171,7 @@ let shadowPad = null;
 export function drawDashShadows(ctx, body, cam, k, d) {
   const sh = body.sheet, now = body.x + body.w / 2;
   if (d.frame === undefined) { d.frame = body.frameIndex(); d.flip = body.facing < 0; d.feet = body.y + body.h; }
-  if (d.x1 === undefined || (body.dashT > 0 && !d.done)) d.x1 = now; else d.done = true;
+  if (!d.done) { d.x1 = now; d.done = body.dashT <= 0; } // the last step of the dash counts too, then the trail stays put
   const PW = 110, PH = 100, S = 2.2; // the feet stand 10 units above the bottom of the scratch image
   if (!shadowPad) shadowPad = makeCanvas(PW * S, PH * S);
   const far = Math.abs(d.x1 - d.x0), n = 5;

@@ -41,5 +41,23 @@ for (const [cls, expected] of Object.entries(EXPECT)) describe(`skill effects of
     }
   }));
 
+  if (cls === 'assassin') it('the dash trail reaches the spot where the dash ends, then stays there', async () => {
+    for (const dir of [1, -1]) {
+      const got = await page.evaluate(async (dir) => {
+        const w = __game(), p = w.player, frame = () => new Promise(requestAnimationFrame);
+        w.spawnGroups = []; w.monsters = []; w.effects = []; p.x = 700; p.vx = 0; p.dashT = 0; p.atkT = 0; p.facing = dir; p.cooldowns = {}; w.ch.mp = 9999;
+        w.castSkill(2);
+        const trail = w.effects.find((e) => e.kind === 'afterimage').data;
+        for (let i = 0; i < 120 && p.dashT > 0; i++) await frame();
+        await frame(); await frame();
+        const end = p.cx, x1 = trail.x1;
+        p.x += 40; await frame(); await frame();
+        return { moved: Math.abs(end - trail.x0), gap: Math.abs(x1 - end), later: trail.x1 - x1 };
+      }, dir);
+      assert.ok(got.moved > 30, `dashed: ${JSON.stringify(got)}`);
+      assert.ok(got.gap < 0.01 && got.later === 0, `${dir > 0 ? 'right' : 'left'}: ${JSON.stringify(got)}`);
+    }
+  });
+
   it('no errors on the page', () => assert.deepEqual(errors, []));
 });
