@@ -1,0 +1,90 @@
+/* Phone layout (html.touch-ui, set by ui/hud/touch.js). Controls stand at the edges of the screen, not of the 16:9 stage,
+   so on long phones they use the empty bars beside the game. --t = size of one normal button. */
+.touch-top, .touch, .touch-turn { display: none; }
+html:not(.touch-ui) .only-touch { display: none !important; }
+.touch-ui .only-keys { display: none !important; }
+.touch-ui .only-touch { display: revert; }
+.touch-ui, .touch-ui body { overscroll-behavior: none; }
+.touch-ui body { -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.touch-ui input { font-size: 16px !important; -webkit-user-select: text; user-select: text; } /* smaller text makes iPhones zoom in */
+
+.touch-ui #hud { --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); --t: min(clamp(42px, 14.5vmin, 78px), (100vw - var(--l) - var(--r) - 8px) / 8); /* pad 3 + actions 5 buttons wide */ --b: max(14px, env(safe-area-inset-bottom)); }
+.touch-ui .touch { display: block; position: static; }
+.touch button { position: absolute; width: var(--t); height: var(--t); padding: 0; border-radius: 50%; background: #120e16a0; border: 1px solid #ffffff48; font-size: calc(var(--t) * .27); font-weight: 700; touch-action: none; }
+.touch button.on { background: #e2b85c70; border-color: var(--gold); }
+.touch-ui kbd { display: none; }
+.touch-ui .keys kbd { display: inline; } /* the keyboard table stays readable on laptops with a touch screen */
+
+/* thumb pad */
+.tpad { position: fixed; left: var(--l); bottom: var(--b); width: calc(var(--t) * 3); height: calc(var(--t) * 2.5); touch-action: none; z-index: 2; }
+.tpad button { pointer-events: none; }
+.tpad [data-k=left] { left: 0; top: calc(var(--t) * .75); }
+.tpad [data-k=right] { right: 0; top: calc(var(--t) * .75); }
+.tpad [data-k=up] { left: calc(var(--t) * 1.05); top: 0; width: calc(var(--t) * .9); height: calc(var(--t) * .9); }
+.tpad [data-k=down] { left: calc(var(--t) * 1.05); bottom: 0; width: calc(var(--t) * .9); height: calc(var(--t) * .9); }
+
+/* actions: skills in an arc around the attack button, bottles and "talk" further in. --x / --y = centre, from the corner */
+.tact, .touch-ui .hud-bar { position: fixed; left: auto; right: var(--r); bottom: var(--b); width: 0; height: 0; padding: 0; transform: none; z-index: 2; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.tact button, .touch-ui .hud-bar .slot { --s: 1; position: absolute; width: calc(var(--t) * var(--s)); height: calc(var(--t) * var(--s)); right: calc(var(--t) * (var(--x) - var(--s) / 2)); bottom: calc(var(--t) * (var(--y) - var(--s) / 2)); }
+.tact .atk { --s: 1.5; --x: .85; --y: .75; background: #a3301fb0; font-size: calc(var(--t) * .34); }
+.tact [data-k=jump] { --s: 1.12; --x: 2.62; --y: .58; }
+.tact [data-k=interact] { --s: .9; --x: 3.42; --y: 1.42; }
+.touch-ui .hud-bar .sep, .touch-ui .hud-bar .skill[data-i="0"] { display: none; }
+.touch-ui .hud-bar .slot { border-radius: 50%; font-size: calc(var(--t) * .27); background: radial-gradient(#2a2232e0, #0e0a12d0); }
+.touch-ui .hud-bar .slot .cd { border-radius: 50%; }
+.touch-ui .hud-bar .skill[data-i="1"] { --x: 2.36; --y: 1.7; }
+.touch-ui .hud-bar .skill[data-i="2"] { --x: 1.53; --y: 2.38; }
+.touch-ui .hud-bar .skill[data-i="3"] { --x: .5; --y: 2.52; }
+.touch-ui .hud-bar .pot { --s: .84; --y: .42; }
+.touch-ui .hud-bar .pot[data-pot=hp] { --x: 3.66; }
+.touch-ui .hud-bar .pot[data-pot=mp] { --x: 4.58; }
+.touch-ui .has-win .hud-menu, .touch-ui .has-win .touch, .touch-ui .has-win .hud-bar, .touch-ui .has-win .touch-top, .touch-ui .has-win .hud-chat { display: none; }
+
+/* ☰ and chat buttons beside the status panel */
+.touch-ui .touch-top { display: flex; gap: 8px; position: absolute; left: 19.8em; top: 1.1em; z-index: 5; pointer-events: none; }
+.touch-top button { pointer-events: auto; width: 44px; height: 44px; padding: 0; font-size: 20px; border-radius: 10px; background: #120e16c8; border: 1px solid var(--line); }
+.touch-ui .hud-menu { display: none; } /* open: three 88px columns, four rows = about 302 x 212px, kept inside small screens */
+.touch-ui .hud-menu.open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; position: absolute; left: max(8px, min(19.8em, 100% - 310px)); right: auto; top: calc(1.6em + 44px); top: min(1.6em + 44px, 50% + 50dvh - 220px); bottom: auto; padding: 8px; background: #120e16f4; border: 1px solid var(--gold); border-radius: 12px; z-index: 5; }
+.touch-ui .hud-menu button { min-height: 44px; min-width: 88px; justify-content: center; font-size: 13px; }
+.touch-ui .hud-menu .only-touch:not([hidden]) { display: flex; }
+
+/* chat: the last lines under the status panel, the text box only while typing */
+.touch-ui .hud-chat { top: 8em; bottom: auto; width: 21em; pointer-events: none; }
+.touch-ui .chat-log { max-height: 4.2em; overflow: hidden; background: none; }
+.touch-ui #chatForm { display: none; }
+.touch-ui .hud-chat.typing { left: 50%; top: 1em; width: min(34em, 90%); transform: translateX(-50%); z-index: 6; pointer-events: auto; }
+.touch-ui .hud-chat.typing #chatForm { display: block; }
+.touch-ui .hud-chat.typing .chat-log { background: #0a080ee0; }
+.touch-ui .hud-party { top: 12.6em; }
+.touch-ui .hud-map { left: 50%; transform: none; max-width: 14em; }
+.touch-ui .hud-map div { font-size: 1.25em; }
+.touch-ui .hud-mini { width: 14em; height: 4.9em; }
+.touch-ui .hud-track { top: 6.6em; width: 15em; }
+.touch-ui .hud-event { top: 7.6em; width: 13em; }
+.touch-ui .hud-save { top: 6.4em; right: 16em; }
+
+/* windows use the whole screen, with a close button a thumb can hit */
+.touch-ui .win { position: fixed; transform: translate(-50%, -50%); max-width: calc(100vw - 20px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+.touch-ui .w-dialog { transform: translateX(-50%); max-height: calc(100vh - 5.2em - 8px); max-height: calc(100dvh - 5.2em - 8px); } /* on the bottom edge as on the desktop, never past the top */
+.touch-ui .win .x { min-width: 44px; min-height: 40px; font-size: 20px; margin: -4px -8px -4px 0; }
+.touch-ui .win header { padding-block: 4px; }
+.touch-ui .wb { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.touch-ui .acts button, .touch-ui .opts button, .touch-ui .shop button, .touch-ui .death button { min-height: 40px; }
+.touch-ui .plus { width: 36px; height: 36px; }
+
+/* held upright: the game at the top, controls below it */
+@media (orientation: portrait) {
+  .touch-ui body { align-items: flex-start; }
+  .touch-ui #stage { margin-top: env(safe-area-inset-top); }
+  .touch-ui #hud { --t: clamp(36px, 11.4vmin, 84px); --b: max(9vh, env(safe-area-inset-bottom)); }
+  .touch-ui .touch-turn { display: block; position: absolute; top: calc(100% + 60px); left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: var(--gold); }
+  .touch-ui .touch-top { left: 10px; top: calc(100% + 8px); }
+  .touch-ui .hud-menu.open { left: 10px; top: calc(100% + 60px); }
+  .touch-ui .hud-chat { top: calc(100% + 86px); left: 10px; width: calc(100% - 20px); font-size: 14px; }
+  .touch-ui .hud-chat.typing { top: calc(100% + 56px); left: 50%; width: 92%; background: #07050a; }
+  .touch-ui .hud-status { width: 14em; left: .6em; top: .6em; }
+  .touch-ui .hud-mini { width: 11em; height: 3.85em; right: .6em; top: .6em; }
+  .touch-ui .hud-map { left: 50%; transform: translateX(-46%); top: .6em; width: 11em; }
+  .touch-ui .hud-map div { font-size: 1.05em; }
+  .touch-ui .hud-track, .touch-ui .hud-event { top: 5em; right: .6em; width: 13em; }
+}

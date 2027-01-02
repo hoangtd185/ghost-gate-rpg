@@ -13,6 +13,7 @@
 //   fx         particles shed while moving: { c, shape: 'petal' | 'star' | 'ember' | 'snow' | 'wisp' } (spawned by world.js)
 import { GAME } from '../../../shared/config.js';
 import { shade, rgba, OUTLINE } from './draw.js';
+import { drawPixelCape } from './capepixels.js';
 
 const C = GAME.cape;
 
@@ -69,6 +70,11 @@ export class CapeCloth {
         if (b.y > groundY) b.y = groundY;
       }
     }
+  }
+
+  // The cape as pixel art, behind a pixel art character. (gx, gy): corner of the character's sheet on the screen
+  drawPixels(ctx, cam, spec, facing, gx, gy, ground) {
+    if (this.pts) drawPixelCape(ctx, this.pts, this.t, cam, spec, facing, gx, gy, ground, motifShape);
   }
 
   // Draws the cloth. spec: the cape look. The clasp in front of the body is drawn by drawClasp afterwards.
@@ -185,6 +191,12 @@ function drawMotif(ctx, motif, color, L, R, w) {
   const s = w / 18;
   ctx.save();
   ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+  motifShape(ctx, motif, color);
+  ctx.restore();
+}
+
+function motifShape(ctx, motif, color) {
+  ctx.save();
   ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
   if (motif === 'moon') {
     ctx.beginPath(); ctx.arc(0, 0, 4.2, 0.6, Math.PI * 2 - 0.6); ctx.arc(1.6, 0, 3.2, Math.PI * 2 - 0.9, 0.9, true); ctx.closePath(); ctx.fill();

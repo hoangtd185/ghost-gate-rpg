@@ -46,11 +46,11 @@ const parts = order.map((f) => {
   return `// ---- ${path.relative(SRC, f)} ----\n${code}`;
 });
 const js = `(() => {\n'use strict';\n${parts.join('\n')}\n})();`;
-const css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
+const css = ['style.css', 'touch.css'].map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
 
 // Full page (deployed to the server, or opened directly in a browser)
 let html = fs.readFileSync(path.join(CLIENT, 'index.html'), 'utf8');
-html = html.replace('<link rel="stylesheet" href="src/style.css">', () => `<style>\n${css}\n</style>`);
+html = html.replace(/<link rel="stylesheet" href="src\/style.css">\s*<link rel="stylesheet" href="src\/touch.css">/, () => `<style>\n${css}\n</style>`);
 html = html.replace('<script type="module" src="src/main.js"></script>', () => `<script>\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`);
 
 fs.mkdirSync(DIST, { recursive: true });

@@ -80,9 +80,9 @@ export const CombatWorld = {
       case 'dash': {
         const startX = p.x;
         const dist = sk.dist;
-        p.dashT = 0.14; p.dashVx = (dir * dist) / 0.14; p.invuln = Math.max(p.invuln, 0.5);
-        this.addFx('afterimage', p.cx, p.cy, 0.3, { dir, x0: p.cx });
-        for (let i = 0; i < 14; i++) this.timers.push({ t: i * 0.01, fn: () => this.spark(p.cx + rand(-4, 4), p.cy + rand(-10, 8), { vx: -dir * rand(10, 40), vy: rand(-20, 10), color: pick(['#c08aff', '#e8c8ff', '#8a5aff']), size: rand(2, 3.5), life: rand(0.4, 0.8), shape: 'petal', drag: 0.94 }) });
+        p.dashEnd = null; p.dashT = 0.14; p.dashVx = (dir * dist) / 0.14; p.invuln = Math.max(p.invuln, 0.5);
+        this.addFx('afterimage', p.cx, p.cy, 0.42, { x0: p.cx });
+        for (let i = 0; i < 5; i++) this.timers.push({ t: i * 0.028, fn: () => this.spark(p.cx + rand(-4, 4), p.cy + rand(-10, 8), { vx: -dir * rand(10, 40), vy: rand(-20, 10), color: pick(['#c08aff', '#e8c8ff', '#8a5aff']), size: rand(2, 3.5), life: rand(0.4, 0.8), shape: 'petal', drag: 0.94 }) });
         this.timers.push({ t: 0.15, fn: () => {
           const x1 = Math.min(startX, p.x), x2 = Math.max(startX, p.x) + p.w;
           this.hitArea({ x: x1 - 6, y: p.y - 6, w: x2 - x1 + 12, h: p.h + 10 }, mult, sk.maxTargets, 'player', undefined, el, sid);
@@ -97,8 +97,8 @@ export const CombatWorld = {
         if (this.net) this.net.cast(sid); // online the server applies the buff to its damage formula too
         p.buffs = p.buffs.filter((b) => b.sid !== sid);
         p.buffs.push({ sid, ...sk.buff, t: sk.dur, max: sk.dur, name: sk.name });
-        this.addFx('aura', p.cx, p.cy, 0.8, { color: '#ffd84a' });
-        this.burst(p.cx, p.cy, '#ffe27a', 16, 90, { shape: 'star', drag: 0.9 });
+        this.addFx('bell', p.cx, p.y + p.h, 1.1, {});
+        this.timers.push({ t: 0.85, fn: () => this.burst(p.cx, p.cy, '#ffe27a', 16, 90, { shape: 'star', drag: 0.9 }) });
         this.recalc();
         break;
       }
