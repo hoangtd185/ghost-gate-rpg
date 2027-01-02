@@ -3,10 +3,13 @@ import { GROUND_Y } from '../../../../shared/data/maps.js';
 import { ITEMS } from '../../../../shared/data/items.js';
 import { AFFIXES } from '../../../../shared/data/affixes.js';
 import { drawPortal, drawLayer, VIEW_W, VIEW_H } from '../../gfx/backgrounds.js';
+import { drawWisp } from '../../gfx/wisp.js';
+import { drawSlash, drawCastCircle, drawAura, drawBell, drawBolt, drawDashShadows, drawPoisonCloud } from '../../gfx/skillfx.js';
+import { drawSkillShot } from '../../gfx/skillshots.js';
 import { projSprite, itemIcon, iconForItem } from '../../gfx/icons.js';
 import { npcMarker, questStatus } from '../../../../shared/rules/character.js';
 import { rand } from '../../../../shared/util.js';
-import { dist2, rbg, rgbaHex, PROJ_GLOW } from './helpers.js';
+import { dist2, rgbaHex, PROJ_GLOW } from './helpers.js';
 
 export const RenderWorld = {
   // ================= DRAWING =================
@@ -26,13 +29,6 @@ export const RenderWorld = {
     if (this.map.dungeon) this.drawDungeon(ctx, cam, t);
 
     // poison areas
-    for (const z of this.zones) {
-      const a = Math.min(1, (z.dur - z.t) * 2) * 0.55;
-      for (let i = 0; i < 5; i++) {
-        ctx.fillStyle = `rgba(110,220,90,${a * 0.5})`;
-        ctx.beginPath(); ctx.arc(z.x - cam + Math.sin(t * 2 + i * 1.3) * z.r * 0.5, z.y + Math.cos(t * 1.7 + i) * 10, z.r * 0.45, 0, 7); ctx.fill();
-      }
-    }
     for (const n of this.npcs) n.draw(ctx, cam, n.npc.ghost ? 0.6 + Math.sin(t * 2.2 + n.x) * 0.12 : 1); // ghosts shimmer
     // drops
     for (const d of this.drops) {
@@ -74,20 +70,17 @@ export const RenderWorld = {
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.cx - cam, p.y + p.h - 2, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
     }
     const blinkP = p.invuln > 0 && !p.dead && Math.floor(t * 20) % 2;
-    if (look.ribbons && !p.dead && !blinkP) this.drawRibbons(ctx, p, cam, look.ribbons, false);
+    for (const e of this.effects) if (e.kind === 'afterimage') drawDashShadows(ctx, p, cam, e.t / e.dur, e.data);
+    ctx.globalAlpha = 1;
     if (!blinkP) p.draw(ctx, cam, p.dead ? 0.5 : 1);
-    if (look.ribbons && !p.dead && !blinkP) this.drawRibbons(ctx, p, cam, look.ribbons, true);
-    if (look.wisps && !p.dead) for (let i = 0; i < 2; i++) { // two will-o'-wisps circling around
-      const a = t * 2.2 + i * Math.PI, wx = p.cx - cam + Math.cos(a) * 18, wy = p.cy - 6 + Math.sin(a * 1.3) * 7;
-      const g = ctx.createRadialGradient(wx, wy, 0.5, wx, wy, 6);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, rgbaHex(look.wisps, 0.9)); g.addColorStop(1, rgbaHex(look.wisps, 0));
-      ctx.fillStyle = g; ctx.fillRect(wx - 6, wy - 6, 12, 12);
+    if (look.wisps && !p.dead) for (let i = 0; i < 2; i++) { // two will-o'-wisps circling the body, clear of the face
+      const a = t * 2.2 + i * Math.PI;
+      drawWisp(ctx, p.cx - cam + Math.cos(a) * 25, p.cy + 2 + Math.sin(a * 1.3) * 6, look.wisps, t + i * 0.4);
     }
-    if (p.dashT > 0) { ctx.globalAlpha = 0.3; p.draw(ctx, cam + p.dashVx * 0.03); ctx.globalAlpha = 1; }
     if (this.pet) this.pet.draw(ctx, cam);
+    for (const z of this.zones) drawPoisonCloud(ctx, z, cam);
     // projectiles: glow behind first, then the sprite
     for (const pr of this.projs) {
-      const ps = projSprite(pr.kind);
       const glow = PROJ_GLOW[pr.kind];
       if (glow) {
         const gx = pr.x + pr.w / 2 - cam, gy = pr.y + pr.h / 2;
@@ -98,11 +91,12 @@ export const RenderWorld = {
         ctx.fillStyle = rg; ctx.fillRect(gx - glow[1], gy - glow[1], glow[1] * 2, glow[1] * 2);
         ctx.restore();
       }
+      if (drawSkillShot(ctx, pr.kind, pr.x + pr.w / 2 - cam, pr.y + pr.h / 2, pr.t, pr.vx < 0)) continue;
       ctx.save();
       ctx.translate(pr.x + pr.w / 2 - cam, pr.y + pr.h / 2);
       if (pr.kind === 'dart') ctx.rotate(pr.t * 25);
-      else if (pr.kind === 'thunderorb') ctx.rotate(pr.t * 9);
       else if (pr.vx < 0) ctx.scale(-1, 1);
+      const ps = projSprite(pr.kind);
       ctx.drawImage(ps.img, -ps.w / 2, -ps.h / 2, ps.w, ps.h);
       ctx.restore();
     }
@@ -196,72 +190,6 @@ export const RenderWorld = {
     });
   },
 
-  // Fairy ribbons circling the body: back half drawn before the character, front half after, two ribbon tails flowing in the wind
-  drawRibbons(ctx, p, cam, rb, front) {
-    const t = this.time, cx = p.cx - cam, cy = p.y + p.h * 0.5;
-    const moving = Math.abs(p.vx) > 5;
-    const pt = (a) => {
-      const wave = Math.sin(a * 2 + t * 2.4) * 2.2;
-      return [cx + Math.cos(a) * (21 + Math.sin(a * 3 + t * 1.7) * 2), cy + 1 + Math.sin(a) * 6 + wave - Math.cos(a) * 3];
-    };
-    const band = (a0, a1, w0) => {
-      const n = 18;
-      const top = [], bot = [];
-      for (let i = 0; i <= n; i++) {
-        const a = a0 + (a1 - a0) * i / n, [x, y] = pt(a);
-        const w = w0 * (0.55 + 0.45 * Math.sin(a * 2 + t * 3) ** 2);
-        top.push([x, y - w]); bot.push([x, y + w]);
-      }
-      const path = new Path2D();
-      top.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
-      for (let i = bot.length - 1; i >= 0; i--) path.lineTo(bot[i][0], bot[i][1]);
-      path.closePath();
-      const g = ctx.createLinearGradient(cx - 22, 0, cx + 22, 0);
-      g.addColorStop(0, rbg(rb.c1, front ? 0.92 : 0.7)); g.addColorStop(0.5, rbg(rb.c2, front ? 0.95 : 0.72)); g.addColorStop(1, rbg(rb.c1, front ? 0.92 : 0.7));
-      ctx.fillStyle = g; ctx.fill(path);
-      ctx.strokeStyle = rbg('#d8a0b8', front ? 0.55 : 0.35); ctx.lineWidth = 0.5; ctx.stroke(path);
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.6;
-      ctx.beginPath(); top.forEach(([x, y], i) => (i ? ctx.lineTo(x, y + 0.6) : ctx.moveTo(x, y + 0.6))); ctx.stroke();
-    };
-    ctx.save();
-    // ribbon loop: a ∈ (0, π) is the half in front of the body
-    if (front) band(0.05, Math.PI - 0.05, 1.7);
-    else {
-      // ribbon arch curving behind the head, both ends hanging down to elbow height
-      const arch = new Path2D(), sway = Math.sin(t * 1.8) * 1.5;
-      arch.moveTo(cx - 17, cy + 4);
-      arch.bezierCurveTo(cx - 30 + sway, cy - 46, cx + 30 + sway, cy - 46, cx + 17, cy + 4);
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = rbg('#d8a0b8', 0.45); ctx.lineWidth = 3.6; ctx.stroke(arch);
-      const ga = ctx.createLinearGradient(0, cy - 34, 0, cy + 4);
-      ga.addColorStop(0, rbg(rb.c2, 0.85)); ga.addColorStop(1, rbg(rb.c1, 0.85));
-      ctx.strokeStyle = ga; ctx.lineWidth = 2.6; ctx.stroke(arch);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.7; ctx.stroke(arch);
-      ctx.restore();
-      band(Math.PI + 0.05, Math.PI * 2 - 0.05, 1.5);
-      // two ribbon tails flowing behind the back
-      const dir = -p.facing;
-      for (let k = 0; k < 2; k++) {
-        const sx = cx + dir * 14, sy = cy + 2 + k * 5;
-        const len = moving ? 34 : 24;
-        const path = new Path2D();
-        const pts = [];
-        for (let i = 0; i <= 12; i++) {
-          const u = i / 12;
-          pts.push([sx + dir * u * len, sy + u * (moving ? 2 : 14) + Math.sin(u * 5 - t * 5 + k * 1.5) * 3 * u]);
-        }
-        const wd = (i) => 1.5 * (1 - (i / 12) * 0.6); // ribbon tail tapers off
-        pts.forEach(([x, y], i) => (i ? path.lineTo(x, y - wd(i)) : path.moveTo(x, y - wd(i))));
-        for (let i = pts.length - 1; i >= 0; i--) path.lineTo(pts[i][0], pts[i][1] + wd(i));
-        path.closePath();
-        ctx.fillStyle = rbg(k ? rb.c1 : rb.c2, 0.85); ctx.fill(path);
-        ctx.strokeStyle = rbg('#d8a0b8', 0.4); ctx.lineWidth = 0.5; ctx.stroke(path);
-      }
-    }
-    ctx.restore();
-  },
-
   // Seal on a portal that is not open yet
   drawSeal(ctx, x, y) {
     ctx.save();
@@ -339,60 +267,9 @@ export const RenderWorld = {
         ctx.beginPath(); ctx.ellipse(x, y, d.r, d.r * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
         break;
       }
-      case 'slash': { // crescent-shaped slash trail
-        const r = d.big ? 26 : 21;
-        const off = ((d.i || 0) % 2 ? -0.5 : 0.35);
-        const grow = 0.55 + Math.min(1, k * 4) * 0.45;
-        ctx.globalAlpha = (1 - k);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.translate(x - d.dir * 8, y);
-        ctx.scale(d.dir, 1);
-        ctx.rotate(off);
-        const g = ctx.createLinearGradient(-r, 0, r, 0);
-        const col = d.color || (d.big ? '#8fd0ff' : '#ffffff');
-        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.6, col); g.addColorStop(1, '#ffffff');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, r * grow, -1.25, 1.1);
-        ctx.arc(-5, 1, r * grow - 3, 1.1, -1.25, true);
-        ctx.closePath(); ctx.fill();
-        ctx.globalAlpha = (1 - k) * 0.35;
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(0, 0, r * grow + 3, -1.1, 0.95); ctx.arc(-8, 1, r * grow - 6, 0.95, -1.1, true); ctx.fill();
-        break;
-      }
-      case 'lightning': {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 1 - k;
-        if (!d.pts) { d.pts = []; let ly = 0; while (ly < y) { ly = Math.min(y, ly + rand(10, 18)); d.pts.push([x + rand(-9, 9), ly]); } }
-        for (const [w, c] of [[7, 'rgba(110,170,255,0.35)'], [3.5, '#a8d4ff'], [1.5, '#ffffff']]) {
-          ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = 'round';
-          ctx.beginPath(); ctx.moveTo(x, 0); for (const [px, py] of d.pts) ctx.lineTo(px, py); ctx.stroke();
-        }
-        const rg = ctx.createRadialGradient(x, y, 1, x, y, 30);
-        rg.addColorStop(0, 'rgba(220,240,255,0.9)'); rg.addColorStop(1, 'rgba(120,170,255,0)');
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(x, y - 2, 30 * (1 - k * 0.5), 12, 0, 0, 7); ctx.fill();
-        break;
-      }
-      case 'circle': { // magic circle under the feet when casting
-        const a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
-        ctx.globalAlpha = a * 0.9;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.translate(x, y);
-        ctx.scale(1, 0.32);
-        const R0 = d.r || 26;
-        ctx.strokeStyle = d.color; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, R0, 0, 7); ctx.stroke();
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(0, 0, R0 - 6, 0, 7); ctx.stroke();
-        ctx.rotate(e.t * 2.4);
-        ctx.beginPath();
-        for (let i = 0; i <= 8; i++) { const ang = (i / 8) * Math.PI * 2; const rr = i % 2 ? R0 - 6 : R0 - 1; ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
-        ctx.stroke();
-        ctx.fillStyle = d.color;
-        for (let i = 0; i < 8; i++) { const ang = (i / 8) * Math.PI * 2; ctx.fillRect(Math.cos(ang) * (R0 - 3) - 1.5, Math.sin(ang) * (R0 - 3) - 1.5, 3, 3); }
-        break;
-      }
+      case 'slash': drawSlash(ctx, x, y, k, d); break;
+      case 'lightning': drawBolt(ctx, x, y, k, d); break;
+      case 'circle': drawCastCircle(ctx, x, y, k, e.t, d); break;
       case 'ring': { // light ring bursting out on a heavy hit
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = (1 - k) * 0.8;
@@ -410,13 +287,8 @@ export const RenderWorld = {
         ctx.fillStyle = '#ffd84a'; ctx.fillText('THĂNG CẤP!', x, y - 54 - k * 20);
         break;
       }
-      case 'aura': {
-        ctx.globalAlpha = (1 - k) * 0.8;
-        ctx.strokeStyle = d.color; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(x, y + 10, 10 + k * (d.small ? 10 : 22), 4 + k * 6, 0, 0, 7); ctx.stroke();
-        for (let i = 0; i < 6; i++) { ctx.fillStyle = d.color; ctx.fillRect(x - 12 + i * 5, y + 10 - k * 30 - (i % 3) * 6, 2, 2); }
-        break;
-      }
+      case 'aura': drawAura(ctx, x, y, k, d); break;
+      case 'bell': drawBell(ctx, this.player.cx - cam, this.player.y + this.player.h, k); break; // stays on the caster
       case 'poof': {
         ctx.globalAlpha = 1 - k;
         ctx.fillStyle = d.color;
@@ -437,13 +309,6 @@ export const RenderWorld = {
         ctx.globalAlpha = 1 - k;
         ctx.strokeStyle = '#ff5a6a'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(x, y, 20 + k * 160, 6 + k * 10, 0, Math.PI, 0); ctx.stroke();
-        break;
-      }
-      case 'afterimage': {
-        ctx.globalAlpha = (1 - k) * 0.6;
-        ctx.fillStyle = '#b06aff';
-        const px = this.player.cx - cam, sx = d.x0 - cam;
-        ctx.fillRect(Math.min(sx, px), y - 2, Math.abs(px - sx) + 2, 3);
         break;
       }
     }

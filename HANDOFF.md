@@ -13,7 +13,7 @@ Last updated: 2026-11-11.
 - **One runtime dependency, `ws`** (WebSocket), plus `playwright-core` for tests. Plain Node (>= 22.13, for `node:sqlite`) and the browser canvas otherwise. Run `npm install` before `npm run dev` / `npm start`. **External libraries are allowed** (decision 6 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)); see the dependency policy there before adding one.
 - **Why it is built this way** (stack, saving queue vs. RabbitMQ/Kafka/Redis, decisions log, multiplayer plan): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everything online (protocol, shared monsters, reward rules, server-side damage, parties, personal loot, item custody, trades, database load, what is still client-side): [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md).
 - Online and offline run the **same game code**: monster AI (`shared/rules/mobsim.js`), damage (`shared/rules/combat.js`), loot (`shared/rules/loot.js`) and physics (`shared/rules/physics.js`) are shared modules that the server imports. Offline (file:// or the Claude artifact) the browser runs them; online the server does.
-- All graphics are drawn in code (canvas curves, cached as sprite sheets). There are no image files. The Swordsman and the Taoist (`look.art`) come from pixel art packed as text in `gfx/humanoid/art/*.js` (generated data, not edited by hand) and assembled by `gfx/humanoid/pixelart.js`: parts are recoloured from the look, accessories are placed on per-frame anchors. A new hat look, crown kind or hood needs an entry in `art/gear.js` too, or these classes wear it invisibly.
+- All graphics are drawn in code (canvas curves, cached as sprite sheets). There are no image files. The three player classes (`look.art`) come from pixel art packed as text in `gfx/humanoid/art/*.js` (generated data, not edited by hand) and assembled by `gfx/humanoid/pixelart.js`: parts are recoloured from the look, accessories are placed on per-frame anchors. A new hat look, crown kind or hood needs an entry in `art/gear.js` too, or these classes wear it invisibly.
 - Repo: `https://github.com/hoangtd185/ghost-gate-rpg`. Local copy on the owner's PC: `H:\Projects\quy-mon-quan`.
 - Playable web build: a Claude artifact (the `client/dist/artifact.html` build, saved through the artifact database).
 
@@ -233,21 +233,23 @@ tests/e2e/           node --test + playwright-core acceptance scenarios (helpers
 | Id | Name |
 |---|---|
 | out_wisp_hood | Ma Trơi Tinh Nghịch |
-| out_fox | Hồ Ly Y |
+| out_fox | Cửu Vĩ Hồ Y (nine tails: look `tails`, drawn by `drawNineTails`, tuned in `GAME.tailFan`. Each tail is an S-curve with a travelling wave; in the game the fan is drawn live behind the sprite by `Humanoid.drawTails`, like the capes, and swept back while running; the sprite sheet has a still version for portraits and previews. Pixel art characters bend the stored tail picture instead: `gfx/humanoid/pixeltails.js`) |
 | out_black_dragon | Hắc Long Bào |
 | out_jade_lotus | Thanh Liên Tiên Y |
 | out_rainbow_fairy | Nghê Thường Tiên Y |
 | out_peach_fairy | Đào Hoa Tiên Y |
-| out_white_fox | Bạch Hồ Cừu |
+| out_white_fox | Bạch Hồ Cừu (nine white tails, drawn like those of `out_fox`) |
 | out_phoenix | Phượng Vũ Y |
 | out_blood_moon | Huyết Nguyệt Chiến Giáp |
 
   - Outfits drop at about 1.5–4% from bosses and elites.
   - Three can be crafted at the embroiderer: `r_peach_fairy`, `r_rainbow_fairy`, `r_fox`. The fairy robes need `mat_dew`, `mat_peach` and `mat_icesilk`.
-  - An outfit's `look` draws extra parts in `gfx/humanoid/outfit.js`. The fairy `ribbons` and the `aura` are animated in `game/world/render.js`.
+  - An outfit's `look` draws extra parts in `gfx/humanoid/outfit.js`. The `aura` and the `wisps` (`gfx/wisp.js`) are animated in `game/world/render.js`.
+- **Phone controls**: `ui/hud/touch.js` sets `html.touch-ui` and `client/src/touch.css` restyles the same HUD (skill bar, menu, chat, windows) for thumbs; the desktop HUD has no touch rules. Controls are `position: fixed`, so they use the bars beside the 16:9 stage. Buttons that are held use `holdButton` (the release is caught on the window, because talking hides the button under the finger). Text only for one kind of device: classes `only-keys` / `only-touch`. Check: `tests/e2e/touch.test.mjs`.
+- **Skill effects** are pixel art at the characters' pixel size (2.2 art pixels per world unit), drawn in code: `gfx/skillfx.js` (one `draw...` per effect kind, called from `drawFx`, the dash shadows and the poison zone in `game/world/render.js`) and `gfx/skillshots.js` (animated frames for the `wave`, `fire` and `thunderorb` projectiles; other kinds stay in `projSprite`). Pictures are cached per frame and colour. They never decide reach, timing or damage. Check: `tests/e2e/skillfx.test.mjs`.
 - **Capes (6th equip slot `cape`, worn together with an outfit)**: `cape_traveler` (lv 1), `cape_moon` (lv 12), both crafted at the embroiderer (`r_cape_traveler`, `r_cape_moon`).
   - `ITEMS[id].cape` describes the look (colors, length, width, hem, motif, particles; see the top of `gfx/cape.js`).
-  - Drawn live, not in the sprite sheet: `CapeCloth` (`gfx/cape.js`) is a chain of points pinned at the back of the neck (`capeAnchor(frame)` in `humanoid.js`), stepped at a fixed 1/120 s (Verlet) with gravity, air drag (so it flies out while running), a backward pull (so it drapes over the back standing still), a travelling wave while moving, and constraints (fixed segment length, never in front of the body, never rising over the shoulders). Tuning: `GAME.cape`.
+  - Drawn live, not in the sprite sheet: `CapeCloth` (`gfx/cape.js`) is a chain of points pinned at the back of the neck (`capeAnchor(frame)` in `humanoid.js`), stepped at a fixed 1/120 s (Verlet) with gravity, air drag (so it flies out while running), a backward pull (so it drapes over the back standing still), a travelling wave while moving, and constraints (fixed segment length, never in front of the body, never rising over the shoulders). Pixel art characters draw the same chain as pixel art (`gfx/capepixels.js`: flat shades, folds, trim, motif, cut hem, never below the ground). Tuning: `GAME.cape`.
   - `lookFor` sets `look.liveCape`: the cape slot wins over an outfit's own `look.cape`; without a cape item, the outfit's cape is turned into a flowing one (`outfitCape`). `Humanoid.setLook` keeps `liveCape` out of the cached sheet. Players, other players and 30% of bots (`GAME.cape.botChance`) draw it. `world.capeFx` sheds the cape's particles.
   - Server: `cape` is in `GAME.player.equipSlots` (saved like any slot) and in the realtime appearance; `reconcileItems` only keeps an equipped item in its own slot.
 - **World quests (`shared/data/world.js`, `cat: 'world'`)**, Genshin style: 4 chains, each with a mood and an ending chosen by the player.

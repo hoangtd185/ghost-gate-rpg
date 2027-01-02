@@ -174,3 +174,9 @@ test('world quest chains: steps, branches, choices and NPCs fit together', async
   }
   for (const n of onMap.values()) for (const k of ['from', 'gone', 'after', 'until', 'hideWhile']) if (n[k]) assert.ok(QUESTS[n[k]], `map npc ${n.id}.${k}`);
 });
+
+test('tutorial hints that name a key also tell phone players what to touch', () => {
+  for (const [id, q] of Object.entries(QUESTS)) {
+    if (q.cat === 'tut' && /[Nn]hấn (phím )?[A-Z0-9]\b|\([A-Z]\b|Space/.test(q.hint || '')) assert.match(q.hint, /điện thoại/, `${id} hint`);
+  }
+});

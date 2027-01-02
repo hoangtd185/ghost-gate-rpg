@@ -213,7 +213,7 @@ export class GameWorld {
       p.dashT -= dt;
       p.vx = p.dashVx; p.vy = 0;
       p.x = clamp(p.x + p.vx * dt, 0, this.map.width - p.w);
-      if (p.dashT <= 0) { p.vx = 0; }
+      if (p.dashT <= 0) { p.vx = 0; p.dashEnd = p.cx; } // where the dash trail stops, even if more steps run before the next drawing
       p.updateAnim(dt);
       return;
     }
