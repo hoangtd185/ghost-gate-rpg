@@ -31,14 +31,27 @@ for (const cls of ['taoist', 'swordsman', 'assassin']) describe(`pixel art ${cls
     await shot(page, `pixelart-${cls}.png`);
   });
 
-  it('the nine tails sway with time and close while running', async () => {
-    const seen = await E(`(() => { const p = __game().player, now = performance.now;
-      __game().ch.equip.outfit = { uid: 'o9', id: 'out_fox', qty: 1, r: 0, b: {} }; p.refreshLook();
-      const draw = (ms, trail) => { const c = document.createElement('canvas'); c.width = 160; c.height = 120; const x = c.getContext('2d');
-        performance.now = () => ms; p.vx = trail * 1000; p.tailTrail = trail; p.drawTails(x, 40, 30, 0);
-        return x.getImageData(0, 0, 160, 120).data.reduce((h, v) => (h * 31 + v) >>> 0, 7); };
-      try { return [draw(1000, 0), draw(2000, 0), draw(1000, 1), draw(1000, 0)]; } finally { performance.now = now; p.vx = 0; } })()`);
-    assert.notEqual(seen[0], seen[1], 'moves with time'); assert.notEqual(seen[0], seen[2], 'closes while running'); assert.equal(seen[0], seen[3]);
+  it('the nine tails sway with time, close while running and open again', async () => {
+    const r = await E(`(() => { const p = __game().player, now = performance.now, face = p.facing;
+      __game().ch.equip.outfit = { uid: 'o9', id: 'out_fox', qty: 1, r: 0, b: {} }; p.refreshLook(); p.facing = 1;
+      const [ax, ay] = p.sheet.tail[0];
+      const draw = (ms, vx) => { // the picture (hash) and how wide the fan opens around the root of the tails (radians)
+        const c = document.createElement('canvas'); c.width = 240; c.height = 200; const x = c.getContext('2d');
+        performance.now = () => ms; p.vx = vx; p.drawTails(x, 90, 60, 0);
+        const d = x.getImageData(0, 0, 240, 200).data; let hash = 7, lo = 9, hi = -9;
+        for (let i = 3; i < d.length; i += 4) { hash = (hash * 31 + d[i] + d[i - 1]) >>> 0; if (d[i] < 200) continue;
+          const at = (i - 3) / 4, dx = (at % 240) - 90 - ax, dy = 60 + ay - Math.floor(at / 240); if (Math.hypot(dx, dy) < 18) continue;
+          let a = Math.atan2(dy, dx); if (a < -Math.PI / 2) a += Math.PI * 2; lo = Math.min(lo, a); hi = Math.max(hi, a); }
+        return { hash, fan: hi - lo };
+      };
+      const many = (vx, n) => { let last; for (let i = 0; i < n; i++) last = draw(1000, vx); return last.fan; };
+      p.tailTrail = 0; // set once: from here on only the speed moves it
+      try { return { sway: [draw(1000, 0).hash, draw(2000, 0).hash], still: many(0, 3), start: many(190, 3), run: many(190, 40), rest: many(0, 60) }; }
+      finally { performance.now = now; p.vx = 0; p.facing = face; } })()`);
+    assert.notEqual(r.sway[0], r.sway[1], 'moves with time');
+    assert.ok(r.run < r.still - 0.25, `running narrows the fan: ${JSON.stringify(r)}`);
+    assert.ok(r.start > r.run + 0.05, `little by little: ${JSON.stringify(r)}`);
+    assert.ok(Math.abs(r.rest - r.still) < 0.02, `and it opens again: ${JSON.stringify(r)}`);
   });
 
   it('no errors on the page', () => assert.deepEqual(errors, []));

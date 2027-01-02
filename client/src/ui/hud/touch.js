@@ -44,7 +44,9 @@ export const TouchUI = {
     const win = $('#win', this.root);
     new MutationObserver(() => {
       this.root.classList.toggle('has-win', !win.hidden);
-      if (!win.hidden) releasePad(); // a thumb still resting on the hidden pad must not keep walking
+      if (win.hidden) return;
+      showMenu(false); // windows also open by themselves (death, timed dialogues)
+      releasePad(); // a thumb still resting on the hidden pad must not keep walking
     }).observe(win, { attributes: true, attributeFilter: ['hidden'] });
   },
 

@@ -85,9 +85,19 @@ for (const [screen, [width, height]] of Object.entries(SCREENS)) describe(`touch
     await page.keyboard.press('Escape'); assert.ok(await until("!document.querySelector('.hud-chat.typing')"));
   });
 
-  it('the menu fits narrow screens held sideways', async () => {
+  it('a window that opens by itself closes the menu', async () => {
+    await page.tap('#tMenu'); assert.ok(await E("document.querySelector('.hud-menu').getClientRects().length > 0"));
+    await E("__ui().toggle('inv')");
+    assert.ok(await until("document.querySelector('.hud-menu').getClientRects().length === 0"), 'menu gone');
+    await page.tap('#win .x'); await page.waitForTimeout(100);
+    assert.equal(await E("document.querySelector('.hud-menu').getClientRects().length"), 0, 'and it stays closed');
+  });
+
+  it('the menu fits narrow screens held sideways, and the two groups of controls never touch', async () => {
     for (const [w, h] of [[360, 320], [480, 320], [568, 320]]) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
+      const gap = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.tact button, .hud-bar .slot')].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect().left)) - document.querySelector('#tPad').getBoundingClientRect().right);
+      assert.ok(gap >= 4, `${w}x${h}: ${gap} px between the pad and the actions`);
       await page.tap('#tMenu');
       const bad = await page.evaluate(() => [...document.querySelectorAll('.hud-menu button')].filter((b) => b.getClientRects().length).filter((b) => {
         const r = b.getBoundingClientRect(), top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);

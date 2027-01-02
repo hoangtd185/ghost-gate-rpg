@@ -5,7 +5,8 @@ import { makeCanvas, shade, OUTLINE } from './draw.js';
 import { gearPixels } from './humanoid/pixelart.js';
 
 const CPX = 2.2;                 // art pixels per world unit, as in the character art
-const CAPE_W = 220, CAPE_H = 170; // scratch image, big enough for a cape flying out to either side
+// scratch image: a cape in full flight reaches 126 px to either side of the shoulders, 66 px above and 75 px below, plus its outline
+const CAPE_W = 264, CAPE_H = 170, CAPE_TOP = 72; // CAPE_TOP = room above the shoulders
 const FOLD_SHADES = [-0.42, -0.2, 0, 0.16];
 const MOTIF_SIZE = 48;
 
@@ -52,7 +53,7 @@ export function drawPixelCape(ctx, pts, t, cam, spec, facing, gx, gy, ground, dr
   const img = scratch.img, d = img.data;
   d.fill(0);
   // left top corner of the scratch image, on the character's pixel grid
-  const ox = gx + Math.round((pts[0].x - cam - gx) * CPX - CAPE_W / 2) / CPX, oy = gy + Math.round((pts[0].y - gy) * CPX - 60) / CPX;
+  const ox = gx + Math.round((pts[0].x - cam - gx) * CPX - CAPE_W / 2) / CPX, oy = gy + Math.round((pts[0].y - gy) * CPX - CAPE_TOP) / CPX;
   const B = [], F = [];
   let len = 0;
   for (let i = 0; i < n; i++) {
@@ -109,8 +110,9 @@ export function drawPixelCape(ctx, pts, t, cam, spec, facing, gx, gy, ground, dr
     if (d[i - 1] === 255 || d[i + 7] === 255 || d[i - row + 3] === 255 || d[i + row + 3] === 255) { d[i] = ink[0]; d[i + 1] = ink[1]; d[i + 2] = ink[2]; d[i + 3] = 254; }
   }
   scratch.ctx.putImageData(img, 0, 0);
-  const smooth = ctx.imageSmoothingEnabled;
+  const smooth = ctx.imageSmoothingEnabled, alpha = ctx.globalAlpha;
   ctx.imageSmoothingEnabled = false;
+  if (spec.alpha) ctx.globalAlpha = alpha * spec.alpha; // ghostly capes
   ctx.drawImage(scratch.c, ox, oy, CAPE_W / CPX, CAPE_H / CPX);
-  ctx.imageSmoothingEnabled = smooth;
+  ctx.imageSmoothingEnabled = smooth; ctx.globalAlpha = alpha;
 }

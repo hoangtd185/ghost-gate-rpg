@@ -8,7 +8,7 @@ html:not(.touch-ui) .only-touch { display: none !important; }
 .touch-ui body { -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .touch-ui input { font-size: 16px !important; -webkit-user-select: text; user-select: text; } /* smaller text makes iPhones zoom in */
 
-.touch-ui #hud { --t: clamp(42px, 14.5vmin, 78px); --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); --b: max(14px, env(safe-area-inset-bottom)); }
+.touch-ui #hud { --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); --t: min(clamp(42px, 14.5vmin, 78px), (100vw - var(--l) - var(--r) - 8px) / 8); /* pad 3 + actions 5 buttons wide */ --b: max(14px, env(safe-area-inset-bottom)); }
 .touch-ui .touch { display: block; position: static; }
 .touch button { position: absolute; width: var(--t); height: var(--t); padding: 0; border-radius: 50%; background: #120e16a0; border: 1px solid #ffffff48; font-size: calc(var(--t) * .27); font-weight: 700; touch-action: none; }
 .touch button.on { background: #e2b85c70; border-color: var(--gold); }

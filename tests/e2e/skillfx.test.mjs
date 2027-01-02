@@ -59,5 +59,21 @@ for (const [cls, expected] of Object.entries(EXPECT)) describe(`skill effects of
     }
   });
 
+  if (cls === 'assassin') it('the dash trail ends at the dash even when several steps run between two drawings', async () => {
+    const got = await page.evaluate(async () => {
+      const w = __game(), p = w.player, held = { isDown: (a) => a === 'right', wasPressed: () => false, sprint: null };
+      w.spawnGroups = []; w.monsters = []; w.effects = []; p.x = 700; p.vx = 0; p.dashT = 0; p.atkT = 0; p.facing = 1; p.cooldowns = {}; w.ch.mp = 9999;
+      w.castSkill(2);
+      const trail = w.effects.find((e) => e.kind === 'afterimage').data;
+      while (p.dashT > 0) w.update(1 / 60, held);
+      const end = p.cx;
+      for (let i = 0; i < 6; i++) w.update(1 / 60, held); // one slow frame: the player already walks on
+      const walked = p.cx - end;
+      await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);
+      return { walked, gap: trail.x1 - end };
+    });
+    assert.ok(got.walked > 2, JSON.stringify(got)); assert.ok(Math.abs(got.gap) < 0.01, JSON.stringify(got));
+  });
+
   it('no errors on the page', () => assert.deepEqual(errors, []));
 });
